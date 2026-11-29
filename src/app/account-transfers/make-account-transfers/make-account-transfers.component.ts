@@ -23,6 +23,7 @@ import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, 
 
 /** Custom Services */
 import { AccountTransfersService } from '../account-transfers.service';
+import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
@@ -77,6 +78,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private accountTransfersService = inject(AccountTransfersService);
+  private organizationService = inject(OrganizationService);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
   private clientsService = inject(ClientsService);
@@ -115,6 +117,8 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   clientsData: any;
   /** interbank transfer */
   interbank: boolean = false;
+  /** Payment types an account-to-account transfer can be recorded with; Synapse requires one. */
+  paymentTypeOptions: any[] = [];
   /** Interbank transfer form flag */
   interbankTransferForm: boolean = false;
   balance: number = 0;
@@ -169,6 +173,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
     this.maxDate = this.settingsService.businessDate;
     if (!this.interbank) {
       this.createNormalBeneficiaryForm();
+      this.loadPaymentTypes();
     } else {
       this.createEmptyInterbankBeneficiaryForm();
     }
@@ -265,6 +270,21 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
         Validators.required
       ]
     });
+    if (!this.interbank) {
+      this.transferDetailsForm.addControl('paymentTypeId', this.formBuilder.control('', Validators.required));
+    }
+  }
+
+  loadPaymentTypes() {
+    this.organizationService
+      .getPaymentTypes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((paymentTypes: any[]) => (this.paymentTypeOptions = paymentTypes));
+  }
+
+  getSelectedPaymentTypeName(): string {
+    const id = this.transferDetailsForm.get('paymentTypeId')?.value;
+    return this.paymentTypeOptions.find((paymentType) => paymentType.id === id)?.name || '';
   }
 
   amountExceedsBalanceValidator(control: AbstractControl): ValidationErrors | null {
