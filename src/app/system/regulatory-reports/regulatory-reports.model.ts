@@ -8,10 +8,7 @@
 
 /** The four CBN returns of AB-341, keyed by the Synapse route that serves each. */
 export type RegulatoryReportKey =
-  | 'kyc-monitoring'
-  | 'kyc-monitoring-quarterly'
-  | 'new-accounts-rendition'
-  | 'new-accounts-weekly';
+  'kyc-monitoring' | 'kyc-monitoring-quarterly' | 'new-accounts-rendition' | 'new-accounts-weekly';
 
 /** One displayed column: the regulator's header text and the response field behind it. */
 export interface ReportColumn {

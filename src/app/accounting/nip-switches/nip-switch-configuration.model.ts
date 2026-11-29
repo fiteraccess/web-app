@@ -64,9 +64,7 @@ export interface NipSwitchAccountingBothActual extends NipSwitchAccountingConfig
 }
 
 export type NipSwitchAccountingConfigured =
-  | NipSwitchAccountingOutboundActual
-  | NipSwitchAccountingInboundActual
-  | NipSwitchAccountingBothActual;
+  NipSwitchAccountingOutboundActual | NipSwitchAccountingInboundActual | NipSwitchAccountingBothActual;
 
 export type NipSwitchAccountingActual = NipSwitchAccountingConfigured | NipSwitchComponentNotConfigured;
 
@@ -75,7 +73,10 @@ interface NipSwitchTransferConfigurationConfiguredBase {
   active: boolean;
 }
 
-export type NipSwitchFeeAllocations = [NipSwitchFeeAllocation, ...NipSwitchFeeAllocation[]];
+export type NipSwitchFeeAllocations = [
+  NipSwitchFeeAllocation,
+  ...NipSwitchFeeAllocation[]
+];
 
 /** Actual routing and allocation state with direction-compatible allocation cardinality. */
 export interface NipSwitchTransferConfigurationOutboundActual extends NipSwitchTransferConfigurationConfiguredBase {
@@ -99,8 +100,7 @@ export type NipSwitchTransferConfigurationConfigured =
   | NipSwitchTransferConfigurationBothActual;
 
 export type NipSwitchTransferConfigurationActual =
-  | NipSwitchTransferConfigurationConfigured
-  | NipSwitchComponentNotConfigured;
+  NipSwitchTransferConfigurationConfigured | NipSwitchComponentNotConfigured;
 
 /** List/detail representation derived from the two actual components. */
 export interface NipSwitchConfiguration {
@@ -157,9 +157,7 @@ export interface NipSwitchFailedOperationOutcome {
 }
 
 export type NipSwitchOperationOutcome =
-  | NipSwitchCompleteOperationOutcome
-  | NipSwitchPartialOperationOutcome
-  | NipSwitchFailedOperationOutcome;
+  NipSwitchCompleteOperationOutcome | NipSwitchPartialOperationOutcome | NipSwitchFailedOperationOutcome;
 
 /** Composite item returned after a successful create-or-reconcile PUT. */
 export type NipSwitchConfigurationSaveResponse = Omit<NipSwitchConfiguration, 'configurationStatus'> & {
@@ -208,6 +206,4 @@ export interface NipSwitchBothReplacement extends NipSwitchReplacementBase {
 
 /** Full desired-state replacement sent by the unified Add/Edit/Resolve workflow. */
 export type NipSwitchConfigurationReplacement =
-  | NipSwitchOutboundReplacement
-  | NipSwitchInboundReplacement
-  | NipSwitchBothReplacement;
+  NipSwitchOutboundReplacement | NipSwitchInboundReplacement | NipSwitchBothReplacement;

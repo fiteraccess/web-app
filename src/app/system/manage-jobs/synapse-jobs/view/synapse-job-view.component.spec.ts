@@ -47,7 +47,8 @@ describe('Synapse job page', () => {
         provideNoopAnimations(),
         provideRouter([]),
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
-        { provide: ActivatedRoute, useValue: { data: (routeData = new BehaviorSubject({ synapseJob: lookup })) } }]
+        { provide: ActivatedRoute, useValue: { data: (routeData = new BehaviorSubject({ synapseJob: lookup })) } }
+      ]
     });
     TestBed.inject(FaIconLibrary).addIconPacks(fas);
     const translate = TestBed.inject(TranslateService);
@@ -292,7 +293,8 @@ describe('Synapse job page controls', () => {
         provideNoopAnimations(),
         provideRouter([]),
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
-        { provide: ActivatedRoute, useValue: { data: new BehaviorSubject({ synapseJob: lookupOf(name, jobs) }) } }]
+        { provide: ActivatedRoute, useValue: { data: new BehaviorSubject({ synapseJob: lookupOf(name, jobs) }) } }
+      ]
     });
     TestBed.inject(FaIconLibrary).addIconPacks(fas);
     const translate = TestBed.inject(TranslateService);

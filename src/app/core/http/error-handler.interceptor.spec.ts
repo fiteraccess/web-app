@@ -196,9 +196,6 @@ describe('ErrorHandlerInterceptor', () => {
     expect(alert).not.toHaveBeenCalled();
   });
 
-
-
-
   it('still alerts for other failing configuration lookups', () => {
     intercept('/fineract-provider/api/v1/configurations/name/enable-business-date', 404);
     expect(alert).toHaveBeenCalled();

@@ -127,7 +127,8 @@ describe('NipFeePolicyComponent', () => {
   it('keeps the current currency when a dirty switch is cancelled', () => {
     route.snapshot.data['currencies'].selectedCurrencyOptions = [
       { code: 'NGN' },
-      { code: 'KES' }];
+      { code: 'KES' }
+    ];
     const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
     component.ngOnInit();
     component.form.controls.vatRate.setValue(0.1);
@@ -144,7 +145,8 @@ describe('NipFeePolicyComponent', () => {
   it('treats band structure changes as unsaved edits when switching currency', () => {
     route.snapshot.data['currencies'].selectedCurrencyOptions = [
       { code: 'NGN' },
-      { code: 'KES' }];
+      { code: 'KES' }
+    ];
     const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
     component.ngOnInit();
 
@@ -159,7 +161,8 @@ describe('NipFeePolicyComponent', () => {
   it('discards dirty state and resets the form while an accepted currency switch loads', () => {
     route.snapshot.data['currencies'].selectedCurrencyOptions = [
       { code: 'NGN' },
-      { code: 'KES' }];
+      { code: 'KES' }
+    ];
     const kesResponse = new Subject<NipFeeSchedule>();
     service.getSchedule.mockImplementation((currencyCode: string) =>
       currencyCode === 'KES' ? kesResponse : of(SCHEDULE)
@@ -186,7 +189,8 @@ describe('NipFeePolicyComponent', () => {
   it('ignores a stale schedule response after the currency changes', () => {
     route.snapshot.data['currencies'].selectedCurrencyOptions = [
       { code: 'NGN' },
-      { code: 'KES' }];
+      { code: 'KES' }
+    ];
     const ngnResponse = new Subject<NipFeeSchedule>();
     const kesResponse = new Subject<NipFeeSchedule>();
     service.getSchedule.mockImplementation((currencyCode: string) =>
@@ -241,7 +245,8 @@ describe('NipFeePolicyComponent', () => {
   it('saves the selected currency in both the path argument and payload', () => {
     route.snapshot.data['currencies'].selectedCurrencyOptions = [
       { code: 'NGN' },
-      { code: 'KES' }];
+      { code: 'KES' }
+    ];
     const kesSchedule = { ...SCHEDULE, currencyCode: 'KES' };
     service.getSchedule.mockImplementation((currencyCode: string) =>
       of(currencyCode === 'KES' ? kesSchedule : SCHEDULE)
@@ -345,7 +350,8 @@ describe('NipFeePolicyComponent', () => {
   it('initializes a separate editable schedule when the selected currency has none', () => {
     route.snapshot.data['currencies'].selectedCurrencyOptions = [
       { code: 'NGN' },
-      { code: 'KES' }];
+      { code: 'KES' }
+    ];
     service.getSchedule.mockImplementation((currencyCode: string) =>
       currencyCode === 'KES' ? throwError(() => new HttpErrorResponse({ status: 404 })) : of(SCHEDULE)
     );
@@ -373,7 +379,8 @@ describe('NipFeePolicyComponent', () => {
   it('explains a per-currency missing schedule to a read-only user', () => {
     route.snapshot.data['currencies'].selectedCurrencyOptions = [
       { code: 'NGN' },
-      { code: 'KES' }];
+      { code: 'KES' }
+    ];
     authenticationService.getCredentials.mockReturnValue({ permissions: ['READ_NIPFEEPOLICY'] });
     service.getSchedule.mockImplementation((currencyCode: string) =>
       currencyCode === 'KES' ? throwError(() => new HttpErrorResponse({ status: 404 })) : of(SCHEDULE)

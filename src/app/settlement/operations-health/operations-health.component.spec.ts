@@ -1094,7 +1094,8 @@ describe('Operations Health page', () => {
         total: 2,
         truncated: false,
         integrity: [
-          { glCode: '250061010', kind: 'K', provider: 'NIBSS', integrity: 'BREAK', difference: 5, note: null }],
+          { glCode: '250061010', kind: 'K', provider: 'NIBSS', integrity: 'BREAK', difference: 5, note: null }
+        ],
         items: [{ glCode: '250061010', severity: 'HIGH' }]
       });
       harness.detectChanges();

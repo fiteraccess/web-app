@@ -150,7 +150,8 @@ describe('Synapse Jobs tab', () => {
     rowOf('flexcube-outbox-drain').querySelector<HTMLButtonElement>('button.errorlog').click();
 
     expect(dialogs).toEqual([
-      { component: SynapseRunErrorDialogComponent, data: jobsFixture().jobs[1].lastRun }]);
+      { component: SynapseRunErrorDialogComponent, data: jobsFixture().jobs[1].lastRun }
+    ]);
   });
 
   it('highlights failing and overdue jobs', () => {

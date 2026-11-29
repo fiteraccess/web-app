@@ -41,7 +41,8 @@ describe('UnblockSavingsAccountDialogComponent', () => {
         provideAnimationsAsync(),
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: MAT_DIALOG_DATA, useValue: { heading: 'Unblock Withdrawal', accountNumber: '0012345678' } },
-        { provide: RestrictionsService, useValue: restrictionsService }]
+        { provide: RestrictionsService, useValue: restrictionsService }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(UnblockSavingsAccountDialogComponent);

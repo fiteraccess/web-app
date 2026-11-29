@@ -52,7 +52,8 @@ describe('OpsHealthStore', () => {
     TestBed.configureTestingModule({
       providers: [
         OpsHealthStore,
-        { provide: OpsHealthService, useValue: service }]
+        { provide: OpsHealthService, useValue: service }
+      ]
     });
     store = TestBed.inject(OpsHealthStore);
   });
