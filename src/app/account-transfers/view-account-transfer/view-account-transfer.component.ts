@@ -21,6 +21,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { AccountTransfersService } from '../account-transfers.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { TranslateService } from '@ngx-translate/core';
+import { ledgerCorrectionsInFineract } from 'app/core/feature-gate/ledger-corrections';
 
 @Component({
   selector: 'mifosx-view-account-transfer',
@@ -37,6 +38,8 @@ import { TranslateService } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ViewAccountTransferComponent {
+  /** Fineract-side corrections Synapse refuses stay hidden. */
+  readonly ledgerCorrectionsInFineract = ledgerCorrectionsInFineract();
   private route = inject(ActivatedRoute);
   private location = inject(Location);
   private dialog = inject(MatDialog);

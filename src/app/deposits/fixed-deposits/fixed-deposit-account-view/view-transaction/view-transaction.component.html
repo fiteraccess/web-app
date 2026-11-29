@@ -7,7 +7,7 @@
 -->
 
 <div class="container m-b-20 align-end-center gap-2percent">
-  @if (allowUndo()) {
+  @if (ledgerCorrectionsInFineract && allowUndo()) {
     <span>
       <button
         mat-raised-button

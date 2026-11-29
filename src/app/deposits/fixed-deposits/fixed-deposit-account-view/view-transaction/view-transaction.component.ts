@@ -19,6 +19,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TransactionPaymentDetailComponent } from '../../../../shared/transaction-payment-detail/transaction-payment-detail.component';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ledgerCorrectionsInFineract } from 'app/core/feature-gate/ledger-corrections';
 
 /**
  * View Transaction Component.
@@ -38,6 +39,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ViewTransactionComponent {
+  /** Fineract-side corrections Synapse refuses stay hidden. */
+  readonly ledgerCorrectionsInFineract = ledgerCorrectionsInFineract();
   private savingsService = inject(SavingsService);
   private route = inject(ActivatedRoute);
   private dateUtils = inject(Dates);

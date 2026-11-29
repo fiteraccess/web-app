@@ -58,6 +58,7 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 import { AccountTransfersService } from 'app/account-transfers/account-transfers.service';
 import { TranslateService } from '@ngx-translate/core';
 import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.component';
+import { ledgerCorrectionsInFineract } from 'app/core/feature-gate/ledger-corrections';
 
 /**
  * Transactions Tab Component.
@@ -97,6 +98,8 @@ import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.componen
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TransactionsTabComponent implements OnInit {
+  /** Fineract-side corrections Synapse refuses stay hidden. */
+  readonly ledgerCorrectionsInFineract = ledgerCorrectionsInFineract();
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private savingsService = inject(SavingsService);

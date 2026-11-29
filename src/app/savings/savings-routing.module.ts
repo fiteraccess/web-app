@@ -24,6 +24,7 @@ import { ViewTransactionComponent } from './savings-account-view/transactions/vi
 import { ViewChargeComponent } from './savings-account-view/view-charge/view-charge.component';
 import { ViewRecieptComponent } from './savings-account-view/transactions/view-reciept/view-reciept.component';
 import { ExportTransactionsComponent } from './savings-account-view/transactions-tab/export-transactions/export-transactions.component';
+import { ledgerCorrectionGuard } from 'app/core/feature-gate/ledger-corrections';
 import { EditTransactionComponent } from './savings-account-view/transactions/edit-transaction/edit-transaction.component';
 import { CreateGsimAccountComponent } from './gsim-account/create-gsim-account/create-gsim-account.component';
 import { GsimAccountComponent } from './gsim-account/gsim-account.component';
@@ -217,6 +218,7 @@ export const routes: Routes = [
           {
             path: 'edit',
             component: EditTransactionComponent,
+            canMatch: [ledgerCorrectionGuard],
             data: { breadcrumb: 'Edit', routeParamBreadcrumb: false },
             resolve: {
               savingsAccountTransactionTemplate: SavingsAccountTransactionTemplateResolver
