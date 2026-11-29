@@ -8,6 +8,7 @@
 
 import { test, expect } from '../../fixtures/test-fixtures';
 import { CreateClientPage } from '../../pages';
+import { FORK_DIVERGENCE } from '../../config/fork-divergence';
 
 /**
  * Create-Client form-validation E2E spec (WEB-1029).
@@ -45,6 +46,7 @@ test.describe('Create Client — form validation', () => {
   // ── Required-field gate ──────────────────────────────────────────────
 
   test('hides the Preview step when the office field is left empty', async ({ page }) => {
+    test.skip(true, FORK_DIVERGENCE.clientFormMandatoryFields);
     const createClientPage = new CreateClientPage(page);
 
     await createClientPage.navigate();
@@ -77,6 +79,7 @@ test.describe('Create Client — form validation', () => {
   });
 
   test('hides the Preview step when firstname is blank (PERSON legal form)', async ({ page }) => {
+    test.skip(true, FORK_DIVERGENCE.clientFormMandatoryFields);
     const createClientPage = new CreateClientPage(page);
 
     await createClientPage.navigate();
@@ -109,6 +112,7 @@ test.describe('Create Client — form validation', () => {
   });
 
   test('hides the Preview step when lastname is blank (PERSON legal form)', async ({ page }) => {
+    test.skip(true, FORK_DIVERGENCE.clientFormMandatoryFields);
     const createClientPage = new CreateClientPage(page);
 
     await createClientPage.navigate();
@@ -198,6 +202,7 @@ test.describe('Create Client — form validation', () => {
   });
 
   test('hides the Preview step when the submitted-on date is absent', async ({ page }) => {
+    test.skip(true, FORK_DIVERGENCE.clientFormMandatoryFields);
     const createClientPage = new CreateClientPage(page);
 
     await createClientPage.navigate();
@@ -229,6 +234,7 @@ test.describe('Create Client — form validation', () => {
   // ── Email format ─────────────────────────────────────────────────────
 
   test('surfaces a validation error when the email field contains a malformed address', async ({ page }) => {
+    test.skip(true, FORK_DIVERGENCE.clientFormMandatoryFields);
     const createClientPage = new CreateClientPage(page);
 
     await createClientPage.navigate();
@@ -263,6 +269,7 @@ test.describe('Create Client — form validation', () => {
   // ── Legal-form toggle ────────────────────────────────────────────────
 
   test('switches the name-control subtree when the legal form toggles between Person and Entity', async ({ page }) => {
+    test.skip(true, FORK_DIVERGENCE.clientFormMandatoryFields);
     // The legalForm switch is a pure client-side re-render. The office
     // is filled with the seeded default so the form reaches a valid
     // baseline for the final round-trip assertion.

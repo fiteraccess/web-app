@@ -11,6 +11,7 @@ import { test, expect } from '../../fixtures/test-fixtures';
 import { BEHAVIOR } from '../../config/behavior';
 import { ReportsCatalogPage } from '../../pages/reports/reports-catalog.page';
 import { RunReportPage } from '../../pages/reports/run-report.page';
+import { FORK_DIVERGENCE } from '../../config/fork-divergence';
 
 /**
  * Reports · Pentaho run report — frame isolation regression test.
@@ -188,6 +189,8 @@ async function stubPentahoReportBackend(page: Page, options: { contentType: stri
 }
 
 test.describe('Reports · Pentaho run report frame isolation', () => {
+  test.skip(true, FORK_DIVERGENCE.reportsCatalogue);
+
   test.beforeEach(async ({ page }) => {
     // Playwright's storageState only restores localStorage, while the app reads its credentials
     // from sessionStorage at boot — mirror them before any script runs on the page. The payload

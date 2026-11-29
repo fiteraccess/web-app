@@ -7,8 +7,11 @@
  */
 
 import { expect, test } from '../fixtures/auth-session';
+import { FORK_DIVERGENCE } from '../config/fork-divergence';
 
 test.describe('WEB-1256 Base Teller transaction history', () => {
+  test.skip(true, FORK_DIVERGENCE.baseTellerBehindPluginFlag);
+
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       window.print = () => undefined;

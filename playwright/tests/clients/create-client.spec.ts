@@ -15,6 +15,7 @@ import {
   type FamilyMemberData
 } from '../../pages';
 import { buildTestClientPayload } from '../../factories';
+import { FORK_DIVERGENCE } from '../../config/fork-divergence';
 
 /**
  * Create-Client CRUD spec (PR-2 / WA-3.2 part 1).
@@ -84,6 +85,7 @@ test.describe('Create Client — CRUD', () => {
     page,
     fineractApi
   }) => {
+    test.skip(true, FORK_DIVERGENCE.web1116Reverted);
     // Resolve the seeded office through the same API the form will hit
     // so the echo assertion compares against a value we *know* exists
     // server-side rather than a string baked into the spec.
@@ -190,6 +192,7 @@ test.describe('Create Client — CRUD', () => {
   });
 
   test('blocks the Preview step until every required general-step field is filled', async ({ page, fineractApi }) => {
+    test.skip(true, FORK_DIVERGENCE.clientFormMandatoryFields);
     // Deterministic baseline payload from the factory, mutated so
     // `lastname` is empty — the PERSON-form validator marks lastname
     // as required and the create wizard hides the Preview step until

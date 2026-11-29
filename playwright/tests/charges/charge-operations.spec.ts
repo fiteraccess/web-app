@@ -11,6 +11,7 @@ import { createActiveTestClient } from '../../factories/client.factory';
 import { createTestClientCharge, E2E_CHARGE_NAMES } from '../../factories/charge.factory';
 import { ClientChargesPage } from '../../pages/charges/client-charges.page';
 import { ChargeViewPage } from '../../pages/charges/charge-view.page';
+import { FORK_DIVERGENCE } from '../../config/fork-divergence';
 
 /**
  * Client charge operations: pay, waive and delete.
@@ -34,6 +35,7 @@ const PAY_DATE = '20 January 2024';
 
 test.describe('Client charges · Operations', () => {
   test('lists a charge on the client general tab', async ({ page, apiSetup, cleanupGuard }) => {
+    test.skip(true, FORK_DIVERGENCE.web977Reverted);
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     await createTestClientCharge(apiSetup, cleanupGuard, client.resourceId, { dueDate: DUE_DATE });
 

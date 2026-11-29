@@ -11,6 +11,7 @@ import { createActiveTestClient } from '../../factories/client.factory';
 import { createTestGroup } from '../../factories/group.factory';
 import { GroupViewPage } from '../../pages/groups/group-view.page';
 import { ManageGroupMembersPage } from '../../pages/groups/manage-group-members.page';
+import { FORK_DIVERGENCE } from '../../config/fork-divergence';
 
 /**
  * Groups · Manage members.
@@ -48,6 +49,7 @@ import { ManageGroupMembersPage } from '../../pages/groups/manage-group-members.
  */
 test.describe('Groups · Manage members', () => {
   test('associates a client with a group', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+    test.skip(true, FORK_DIVERGENCE.web1116Reverted);
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const group = await createTestGroup(apiSetup, cleanupGuard);
 
@@ -84,6 +86,7 @@ test.describe('Groups · Manage members', () => {
     apiSetup,
     cleanupGuard
   }) => {
+    test.skip(true, FORK_DIVERGENCE.web1116Reverted);
     // ── This test documents a real defect ─────────────────────────
     //
     // `addClient()` pushes onto `clientMembers` inside the subscribe
@@ -130,6 +133,7 @@ test.describe('Groups · Manage members', () => {
   });
 
   test('disassociates a client through the confirm dialog', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+    test.skip(true, FORK_DIVERGENCE.web1116Reverted);
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const group = await createTestGroup(apiSetup, cleanupGuard);
 

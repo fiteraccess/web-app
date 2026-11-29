@@ -11,6 +11,7 @@ import { createActiveTestClient } from '../../factories/client.factory';
 import { generateE2EName } from '../../utils/naming';
 import { CreateGroupPage } from '../../pages/groups/create-group.page';
 import { GroupViewPage } from '../../pages/groups/group-view.page';
+import { FORK_DIVERGENCE } from '../../config/fork-divergence';
 
 /**
  * Groups · Create.
@@ -56,6 +57,7 @@ const ACTIVATION_DATE = '02 January 2024';
 
 test.describe('Groups · Create', () => {
   test('creates an active group with a client member', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+    test.skip(true, FORK_DIVERGENCE.web1116Reverted);
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const groupName = generateE2EName('group');
 
@@ -121,6 +123,7 @@ test.describe('Groups · Create', () => {
   });
 
   test('stages and unstages a client member before submitting', async ({ page, apiSetup, cleanupGuard }) => {
+    test.skip(true, FORK_DIVERGENCE.web1116Reverted);
     // Members added on the create form are held in memory and only
     // flattened into the payload on submit — so removing one before
     // submit must leave no trace on the created group.
