@@ -8,6 +8,7 @@
 
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   OnInit,
@@ -26,6 +27,7 @@ import { Chart, registerables } from 'chart.js';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ThemingService } from 'app/shared/theme-toggle/theming.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { SavingsService } from 'app/savings/savings.service';
 
 Chart.register(...registerables);
 
@@ -54,6 +56,13 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
   private route = inject(ActivatedRoute);
   private translate = inject(TranslateService);
   private themingService = inject(ThemingService);
+  private savingsService = inject(SavingsService);
+  private cdr = inject(ChangeDetectorRef);
+
+  /** The account is loaded without its history, so the trend and recent list read the newest page only. */
+  private static readonly RECENT_TRANSACTIONS_LIMIT = 100;
+  /** Fineract's SavingsAccountTransactionType.ACCRUAL. */
+  private static readonly ACCRUAL_TRANSACTION_TYPE_ID = 10;
 
   @ViewChild('balanceTrendChart', { static: false }) balanceTrendChartCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('txnSplitChart', { static: false }) txnSplitChartCanvas!: ElementRef<HTMLCanvasElement>;
@@ -94,7 +103,7 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
       if (data.savingsAccountData) {
         this.savingsAccountData = data.savingsAccountData;
         this.calculateMetrics();
-        this.processTransactions();
+        this.loadRecentTransactions();
         if (this.isViewInitialized) {
           this.createBalanceTrendChart();
           this.createTxnSplitChart();
@@ -155,9 +164,25 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
     }
   }
 
-  processTransactions(): void {
-    const transactions = this.savingsAccountData?.transactions || [];
+  loadRecentTransactions(): void {
+    this.savingsService
+      .getSavingsAccountTransactionsPage(String(this.savingsAccountData.id), {
+        limit: SavingsAccountDashboardComponent.RECENT_TRANSACTIONS_LIMIT,
+        sortOrder: 'DESC',
+        excludeTypes: [SavingsAccountDashboardComponent.ACCRUAL_TRANSACTION_TYPE_ID]
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((page) => {
+        this.processTransactions(page.pageItems);
+        if (this.isViewInitialized) {
+          this.createBalanceTrendChart();
+        }
+        this.cdr.markForCheck();
+      });
+  }
 
+  /** @param transactions Newest first. */
+  processTransactions(transactions: any[]): void {
     // Recent transactions (last 8)
     this.recentTransactions = transactions.slice(0, 8);
 

@@ -64,7 +64,10 @@ describe('TransactionsTabComponent', () => {
 
   function createComponent(overrides: any = {}): TransactionsTabComponent {
     savingsServiceStub = {
-      executeSavingsAccountTransactionsCommand: jest.fn(() => of({}))
+      executeSavingsAccountTransactionsCommand: jest.fn(() => of({})),
+      getSavingsAccountTransactionsPage: jest.fn(() =>
+        of({ pageItems: [mockTransaction], hasMore: false, nextCursor: null })
+      )
     };
     accountTransfersServiceStub = {
       undoAccountTransfer: jest.fn(() => of({}))

@@ -5648,6 +5648,7 @@
       "No report data was generated": "No report data was generated",
       "No reports match your filters": "No reports match your filters",
       "No transaction was found": "No transaction was found.",
+      "Failed to load transactions": "Failed to load transactions.",
       "No transactional profile entries yet. Add one below.": "No transactional profile entries yet. Add one below.",
       "NoDocuments": "No documents available.",
       "PreviewNotAvailable": "Preview is not available for this file type. Use Download to open it.",
