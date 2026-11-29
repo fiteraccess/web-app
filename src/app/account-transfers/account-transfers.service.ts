@@ -84,6 +84,12 @@ export class AccountTransfersService {
     return this.http.post(`/accounttransfers`, data);
   }
 
+  undoAccountTransfer(transferId: any): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    const httpParams = new HttpParams().set('command', 'undo');
+    return this.http.post(`/accounttransfers/${transferId}`, '{}', { params: httpParams, headers });
+  }
+
   /**
    * @param clientId Client Id
    * @param clientName Client Name
@@ -106,7 +112,8 @@ export class AccountTransfersService {
 
   deleteStandingInstrucions(id: any) {
     const httpParams = new HttpParams().set('command', 'delete');
-    return this.http.delete(`/standinginstructions/${id}`, { params: httpParams });
+    // Fineract has no DELETE here: a standing instruction is deleted with PUT ?command=delete.
+    return this.http.put(`/standinginstructions/${id}`, {}, { params: httpParams });
   }
 
   getStandingInstructionsTransactions(standingInstructionsId: any, dateFormat: any, locale: any) {

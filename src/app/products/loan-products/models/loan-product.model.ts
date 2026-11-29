@@ -22,6 +22,24 @@ import {
   PaymentAllocation
 } from '../loan-product-stepper/loan-product-payment-strategy-step/payment-allocation-model';
 
+export const LOAN_PRODUCT_TYPE = {
+  LOAN: 'loan',
+  WORKING_CAPITAL: 'working-capital'
+} as const;
+
+export type LoanProductType = (typeof LOAN_PRODUCT_TYPE)[keyof typeof LOAN_PRODUCT_TYPE];
+
+export const PRODUCT_TYPES = [
+  {
+    type: LOAN_PRODUCT_TYPE.LOAN,
+    label: 'Loan'
+  },
+  {
+    type: LOAN_PRODUCT_TYPE.WORKING_CAPITAL,
+    label: 'Working Capital'
+  }
+] as const;
+
 export interface LoanProduct {
   id: number;
   name: string;
@@ -103,10 +121,11 @@ export interface LoanProduct {
   advancedPaymentAllocationTypes: OptionData[];
   creditAllocationTransactionTypes: OptionData[];
   creditAllocationAllocationTypes: OptionData[];
+  creditAllocationStrategyOptions?: OptionData[];
   multiDisburseLoan: boolean;
   maxTrancheCount: number;
   allowFullTermForTranche: boolean;
-  disallowExpectedDisbursements: boolean;
+  disallowExpectedDisbursements?: boolean;
   allowApprovedDisbursedAmountsOverApplied: boolean;
   overAppliedNumber: number;
   principalThresholdForLastInstallment: number;
@@ -154,8 +173,11 @@ export interface LoanProduct {
   receivableFeeAccountId?: number;
   receivablePenaltyAccountId?: number;
   transfersInSuspenseAccountId?: number;
+  incomeFromDiscountFeeAccountId?: number;
   writeOffAccountId?: number;
   deferredIncomeLiabilityAccountId?: number;
+  chargeOffExpenseAccountId?: number;
+  chargeOffFraudExpenseAccountId?: number;
   // Advanced Accounting
   paymentChannelToFundSourceMappings?: PaymentChannelToFundSourceMapping[];
   feeToIncomeAccountMappings?: ChargeToIncomeAccountMapping[];
@@ -168,6 +190,30 @@ export interface LoanProduct {
   buydownFeeClassificationToIncomeAccountMappings?: ClassificationToIncomeAccountMapping[];
   capitalizedIncomeClassificationToIncomeAccountMappings?: ClassificationToIncomeAccountMapping[];
   writeOffReasonsToExpenseMappings?: ChargeOffReasonToExpenseAccountMapping[];
+
+  // Working Capital attributes
+  delinquencyStartType?: StringEnumOptionData | null;
+  delinquencyStartTypeOptions?: StringEnumOptionData[];
+  breachStartType?: StringEnumOptionData | null;
+  breachStartTypeOptions?: StringEnumOptionData[];
+  breach?: Breach;
+  breachId?: number;
+  nearBreach?: NearBreach;
+  nearBreachId?: number;
+  /** TPV (default) | ANNUAL_EIR | PAYMENT_AMOUNT. Option object on GET, enum name on POST/PUT. */
+  paymentAmountCalculationStrategy?: StringEnumOptionData | string | null;
+  paymentAmountCalculationStrategyOptions?: StringEnumOptionData[];
+  periodPaymentRate?: number | null;
+  minPeriodPaymentRate?: number | null;
+  maxPeriodPaymentRate?: number | null;
+  /** Contractual annual EIR (%), up to 6 decimals. Only under ANNUAL_EIR. */
+  annualEir?: number | null;
+  minAnnualEir?: number | null;
+  maxAnnualEir?: number | null;
+  paymentAmount?: number | null;
+  minPaymentAmount?: number | null;
+  maxPaymentAmount?: number | null;
+  discount?: number | null;
 }
 
 export interface AllowAttributeOverrides {
@@ -217,5 +263,22 @@ export interface AdvancedMappingDTO {
 
 export interface AccountingMappingDTO {
   value: CodeValue;
-  glAccount: GLAccount;
+  glAccount: GLAccount | null;
+}
+
+export interface Breach {
+  id: number;
+  name: string;
+  breachFrequency: number;
+  breachFrequencyType: StringEnumOptionData;
+  breachAmountCalculationType: StringEnumOptionData;
+  breachAmount: number;
+}
+
+export interface NearBreach {
+  id: number;
+  name: string;
+  frequency: number;
+  frequencyType: StringEnumOptionData;
+  threshold: number;
 }

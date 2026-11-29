@@ -42,7 +42,7 @@
       [matMenuTriggerFor]="institutionMenu"
       #institutionMenuTrigger="matMenuTrigger"
       tabindex="0"
-      *mifosxHasPermission="'READ_INSTITUTION'"
+      *mifosxHasPermission="['READ_CLIENT', 'READ_GROUP', 'READ_CENTER', 'READ_LOAN']"
     >
       <fa-icon class="mr-05" icon="university" size="lg"></fa-icon>
       {{ 'labels.menus.Institution' | translate }}
@@ -50,21 +50,17 @@
 
     <span class="hide-lt-md">
       <a
-        #tasks
-        class="tab-link tasks-link"
-        [routerLink]="['/checker-inbox-and-tasks/checker-inbox']"
-        tabindex="0"
-        *mifosxHasPermission="'ALL_FUNCTIONS_READ'"
-      >
-        <fa-icon class="mr-05" icon="check" size="lg"></fa-icon>
-        {{ 'labels.menus.Tasks' | translate }}
-      </a>
-      <a
         #accounting
         class="tab-link accounting-link"
         [routerLink]="['/accounting']"
         tabindex="0"
-        *mifosxHasPermission="'READ_ACCOUNTING'"
+        *mifosxHasPermission="[
+          'READ_JOURNALENTRY',
+          'READ_GLACCOUNT',
+          'READ_GLCLOSURE',
+          'READ_ACCOUNTINGRULE',
+          'READ_PROVISIONINGCRITERIA'
+        ]"
       >
         <fa-icon class="mr-05" icon="money-bill-alt" size="lg"></fa-icon>
         {{ 'labels.menus.Accounting' | translate }}
@@ -75,7 +71,7 @@
         [matMenuTriggerFor]="reportsMenu"
         #reportsMenuTrigger="matMenuTrigger"
         tabindex="0"
-        *mifosxHasPermission="'READ_REPORTS'"
+        *mifosxHasPermission="'READ_REPORT'"
       >
         <fa-icon class="mr-05" icon="chart-bar" size="lg"></fa-icon>
         {{ 'labels.menus.Reports' | translate }}
@@ -86,7 +82,14 @@
         [matMenuTriggerFor]="adminMenu"
         #adminMenuTrigger="matMenuTrigger"
         tabindex="0"
-        *mifosxHasPermission="'READ_ADMIN'"
+        *mifosxHasPermission="[
+          'READ_USER',
+          'READ_ROLE',
+          'READ_LOANPRODUCT',
+          'CREATE_LOANPRODUCT',
+          'DELETE_LOANPRODUCT',
+          'CREATE_LOANPRODUCT'
+        ]"
       >
         <fa-icon class="mr-05" icon="shield-alt" size="lg"></fa-icon>
         {{ 'labels.menus.Admin' | translate }}
@@ -105,7 +108,11 @@
   </div>
 
   <div #languageSelector class="white-text-language">
-    <mifosx-language-selector class="ml-1 language hide-lt-md" tabindex="0"></mifosx-language-selector>
+    <mifosx-language-selector
+      class="ml-1 language hide-lt-md"
+      subscriptSizing="dynamic"
+      tabindex="0"
+    ></mifosx-language-selector>
   </div>
 
   <button
@@ -128,8 +135,15 @@
   </div>
 
   <div #appMenu class="white-text-icon">
-    <button mat-icon-button class="ml-1 img-button" [matMenuTriggerFor]="applicationMenu" tabindex="0">
-      <img src="assets/images/user_placeholder.png" [alt]="'labels.headings.User Profile' | translate" />
+    <button
+      mat-icon-button
+      class="ml-1 img-button"
+      [matMenuTriggerFor]="applicationMenu"
+      tabindex="0"
+      [attr.aria-label]="'labels.heading.User Profile' | translate"
+      matTooltip="{{ 'labels.heading.User Profile' | translate }}"
+    >
+      <img src="assets/images/user_placeholder.png" [alt]="'labels.heading.User Profile' | translate" />
     </button>
   </div>
 </mat-toolbar>
@@ -143,6 +157,9 @@
   <button mat-menu-item routerLink="/clients" tabindex="0" *mifosxHasPermission="'READ_CLIENT'">
     {{ 'labels.menus.Clients' | translate }}
   </button>
+  <button mat-menu-item routerLink="/loans" tabindex="0" *mifosxHasPermission="'READ_LOAN'">
+    {{ 'labels.menus.Loans' | translate }}
+  </button>
   <button mat-menu-item routerLink="/groups" tabindex="0" *mifosxHasPermission="'READ_GROUP'">
     {{ 'labels.menus.Groups' | translate }}
   </button>
@@ -150,13 +167,31 @@
     {{ 'labels.menus.Centers' | translate }}
   </button>
   <span class="hide-lt-md">
-    <button mat-menu-item [routerLink]="['/accounting']" tabindex="0">
+    <button
+      mat-menu-item
+      [routerLink]="['/accounting']"
+      tabindex="0"
+      *mifosxHasPermission="[
+        'READ_JOURNALENTRY',
+        'READ_GLACCOUNT',
+        'READ_GLCLOSURE',
+        'READ_ACCOUNTINGRULE',
+        'READ_PROVISIONINGCRITERIA'
+      ]"
+    >
       {{ 'labels.menus.Accounting' | translate }}
     </button>
-    <button mat-menu-item [matMenuTriggerFor]="reportsMenu" tabindex="0">
+    <button mat-menu-item [matMenuTriggerFor]="reportsMenu" tabindex="0" *mifosxHasPermission="'READ_REPORT'">
       {{ 'labels.menus.Reports' | translate }}
     </button>
-    <button mat-menu-item [matMenuTriggerFor]="adminMenu" tabindex="0">{{ 'labels.menus.Admin' | translate }}</button>
+    <button
+      mat-menu-item
+      [matMenuTriggerFor]="adminMenu"
+      tabindex="0"
+      *mifosxHasPermission="['READ_USER', 'READ_ROLE']"
+    >
+      {{ 'labels.menus.Admin' | translate }}
+    </button>
   </span>
 </mat-menu>
 
@@ -200,7 +235,18 @@
   <button mat-menu-item [routerLink]="['/system']" tabindex="0" *mifosxHasPermission="'READ_CONFIGURATION'">
     {{ 'labels.menus.System' | translate }}
   </button>
-  <button mat-menu-item [routerLink]="['/products']" tabindex="0" *mifosxHasPermission="'READ_PRODUCT'">
+  <button
+    mat-menu-item
+    [routerLink]="['/products']"
+    tabindex="0"
+    *mifosxHasPermission="[
+      'READ_PRODUCT',
+      'READ_LOANPRODUCT',
+      'CREATE_LOANPRODUCT',
+      'DELETE_LOANPRODUCT',
+      'CREATE_LOANPRODUCT'
+    ]"
+  >
     {{ 'labels.menus.Products' | translate }}
   </button>
   <button mat-menu-item routerLink="/templates" tabindex="0" *mifosxHasPermission="'READ_TEMPLATE'">
@@ -216,6 +262,12 @@
     </mat-icon>
     <span>{{ 'labels.menus.Help' | translate }}</span>
   </button>
+  <button mat-menu-item [routerLink]="['/system', 'system-information']" tabindex="0">
+    <mat-icon>
+      <fa-icon icon="info-circle" size="sm"></fa-icon>
+    </mat-icon>
+    <span>{{ 'labels.heading.System Information' | translate }}</span>
+  </button>
   <button mat-menu-item [routerLink]="['/profile']" tabindex="0">
     <mat-icon>
       <fa-icon icon="user" size="sm"></fa-icon>
@@ -228,7 +280,7 @@
     </mat-icon>
     <span>{{ 'labels.menus.Settings' | translate }}</span>
   </button>
-  <button mat-menu-item (click)="logout()" id="logout" tabindex="0">
+  <button mat-menu-item (click)="confirmLogout()" id="logout" tabindex="0">
     <mat-icon>
       <fa-icon icon="sign-out-alt" size="sm"></fa-icon>
     </mat-icon>
@@ -243,7 +295,7 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateAccounting, accounting)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('institution')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -256,10 +308,10 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateInstitution, institution)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('accounting')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateReports, reports)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('accounting')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -272,10 +324,10 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateAccounting, accounting)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('reports')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateAdmin, admin)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('reports')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -288,28 +340,10 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateReports, reports)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('admin')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateSelfService, selfService)">
-      {{ 'labels.buttons.Next' | translate }}
-    </button>
-  </div>
-</ng-template>
-
-<ng-template #templateSelfService let-popover="popover">
-  <div class="layout-row align-end gap-2px responsive-column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      {{ 'labels.buttons.Close' | translate }}
-    </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateAdmin, admin)">
-      {{ 'labels.buttons.Back' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateConfigWizard, configWizard)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('admin')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -322,14 +356,10 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateSelfService, selfService)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('configWizard')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateGlobalSearch, globalSearch)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('configWizard')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -342,18 +372,10 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateConfigWizard, configWizard)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('globalSearch')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateLanguageSelector, languageSelector)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('globalSearch')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -366,18 +388,10 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateGlobalSearch, globalSearch)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('languageSelector')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateNotifications, notifications)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('languageSelector')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -390,14 +404,10 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateLanguageSelector, languageSelector)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('notifications')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateThemePicker, themeToggle)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('notifications')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -410,14 +420,10 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateNotifications, notifications)"
-    >
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('themePicker')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateAppMenu, appMenu)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showNextTourStep('themePicker')">
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
@@ -430,7 +436,7 @@
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
       {{ 'labels.buttons.Close' | translate }}
     </button>
-    <button mat-raised-button color="primary" (click)="popover.close(); showPopover(templateThemePicker, themeToggle)">
+    <button mat-raised-button color="primary" (click)="popover.close(); showPreviousTourStep('appMenu')">
       {{ 'labels.buttons.Back' | translate }}
     </button>
     <button mat-raised-button color="primary" (click)="popover.close(); nextStep()">

@@ -6,7 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -19,15 +20,19 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   selector: 'mifosx-documents-tab',
   templateUrl: './documents-tab.component.html',
   styleUrls: ['./documents-tab.component.scss'],
+  standalone: true,
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     EntityDocumentsTabComponent
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DocumentsTabComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private clientsService = inject(ClientsService);
   dialog = inject(MatDialog);
+  private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   entityDocuments: any;
   entityId: string;
@@ -35,16 +40,20 @@ export class DocumentsTabComponent implements OnInit {
   documentTypes: any[] = [];
 
   constructor() {
-    this.route.data.subscribe((data: { clientDocuments: any }) => {
+    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { clientDocuments: any }) => {
       this.entityDocuments = data.clientDocuments;
     });
     this.entityId = this.route.parent.snapshot.paramMap.get('clientId');
   }
 
   ngOnInit(): void {
-    this.clientsService.getClientDocumentTemplate(this.entityId).subscribe((template: any) => {
-      this.documentTypes = template.documentTypes || [];
-    });
+    this.clientsService
+      .getClientDocumentTemplate(this.entityId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((template: any) => {
+        this.documentTypes = template.documentTypes || [];
+        this.cdr.markForCheck();
+      });
   }
 
   deleteDocument(documentId: string) {

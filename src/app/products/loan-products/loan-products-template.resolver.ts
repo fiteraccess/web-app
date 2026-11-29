@@ -14,16 +14,20 @@ import { Observable } from 'rxjs';
 
 /** Custom Services */
 import { ProductsService } from '../products.service';
+import { ActivatedRouteSnapshot } from '@angular/router';
+import { LoanProductService } from './services/loan-product.service';
 
 @Injectable()
 export class LoanProductsTemplateResolver {
   private productsService = inject(ProductsService);
+  private loanProductService = inject(LoanProductService);
 
   /**
    * Returns the loan products template data.
    * @returns {Observable<any>}
    */
-  resolve(): Observable<any> {
-    return this.productsService.getLoanProductsTemplate();
+  resolve(route: ActivatedRouteSnapshot): Observable<any> {
+    this.loanProductService.initialize(route.queryParams['productType']);
+    return this.productsService.getLoanProductsTemplate(this.loanProductService.loanProductPath);
   }
 }

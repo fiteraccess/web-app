@@ -7,8 +7,16 @@
  */
 
 /** Angular Imports */
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  ViewChild,
+  inject
+} from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 /** Custom Components */
 import { LoanProductDetailsStepComponent } from '../loan-product-stepper/loan-product-details-step/loan-product-details-step.component';
@@ -43,6 +51,7 @@ import { StepperButtonsComponent } from '../../../shared/steppers/stepper-button
 import { LoanProductPaymentStrategyStepComponent } from '../loan-product-stepper/loan-product-payment-strategy-step/loan-product-payment-strategy-step.component';
 import { LoanProductPreviewStepComponent } from '../loan-product-stepper/loan-product-preview-step/loan-product-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { LoanProductBaseComponent } from '../common/loan-product-base.component';
 
 @Component({
   selector: 'mifosx-edit-loan-product',
@@ -66,31 +75,35 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     LoanProductDeferredIncomeRecognitionStepComponent,
     LoanProductAccountingStepComponent,
     LoanProductPreviewStepComponent
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class EditLoanProductComponent implements OnInit {
+export class EditLoanProductComponent extends LoanProductBaseComponent implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
   private productsService = inject(ProductsService);
   private loanProducts = inject(LoanProducts);
-  private router = inject(Router);
   private accounting = inject(Accounting);
   private advancedPaymentStrategy = inject(AdvancedPaymentStrategy);
+  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild(LoanProductDetailsStepComponent, { static: true }) loanProductDetailsStep: LoanProductDetailsStepComponent;
   @ViewChild(LoanProductCurrencyStepComponent, { static: true })
   loanProductCurrencyStep: LoanProductCurrencyStepComponent;
-  @ViewChild(LoanProductInterestRefundStepComponent, { static: true })
+  @ViewChild(LoanProductInterestRefundStepComponent, { static: false })
   loanProductInterestRefundStep: LoanProductInterestRefundStepComponent;
-  @ViewChild(LoanProductDeferredIncomeRecognitionStepComponent, { static: true })
+  @ViewChild(LoanProductDeferredIncomeRecognitionStepComponent, { static: false })
   loanProductCapitalizedIncomeStep: LoanProductDeferredIncomeRecognitionStepComponent;
   @ViewChild(LoanProductTermsStepComponent, { static: true }) loanProductTermsStep: LoanProductTermsStepComponent;
   @ViewChild(LoanProductSettingsStepComponent, { static: true })
   loanProductSettingsStep: LoanProductSettingsStepComponent;
-  @ViewChild(LoanProductChargesStepComponent, { static: true }) loanProductChargesStep: LoanProductChargesStepComponent;
+  @ViewChild(LoanProductChargesStepComponent, { static: false })
+  loanProductChargesStep: LoanProductChargesStepComponent;
   @ViewChild(LoanProductAccountingStepComponent, { static: true })
   loanProductAccountingStep: LoanProductAccountingStepComponent;
 
   loanProductAndTemplate: any;
+  /** True when the route copies an existing product into a new one instead of updating it. */
+  isCloneMode = false;
   accountingRuleData: string[] = [];
   itemsByDefault: GlobalConfiguration[] = [];
 
@@ -105,22 +118,25 @@ export class EditLoanProductComponent implements OnInit {
   deferredIncomeRecognition: DeferredIncomeRecognition | null = null;
   loanIncomeCapitalizationForm: UntypedFormGroup | null = null;
 
-  /**
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {ProductsService} productsService Product Service.
-   * @param {LoanProducts} loanProducts LoanProducts
-   * @param {Router} router Router for navigation.
-   */
-
   constructor() {
+    super();
     const loanProducts = this.loanProducts;
 
-    this.route.data.subscribe((data: { loanProductAndTemplate: any; configurations: any }) => {
-      this.loanProductAndTemplate = data.loanProductAndTemplate;
-      const assetAccountData = this.loanProductAndTemplate.accountingMappingOptions.assetAccountOptions || [];
-      const liabilityAccountData = this.loanProductAndTemplate.accountingMappingOptions.liabilityAccountOptions || [];
-      this.loanProductAndTemplate.accountingMappingOptions.assetAndLiabilityAccountOptions =
-        assetAccountData.concat(liabilityAccountData);
+    const productType = this.route.snapshot.queryParamMap.get('productType') || 'loan';
+    this.loanProductService.initialize(productType);
+
+    this.route.data.subscribe((data: { loanProductAndTemplate: any; configurations: any; mode?: string }) => {
+      this.isCloneMode = data.mode === 'clone';
+      // A clone starts with the unique fields blank so the user must provide new ones.
+      this.loanProductAndTemplate = this.isCloneMode
+        ? { ...data.loanProductAndTemplate, name: '', shortName: '', externalId: '' }
+        : data.loanProductAndTemplate;
+      if (this.loanProductService.isLoanProduct) {
+        const assetAccountData = this.loanProductAndTemplate.accountingMappingOptions.assetAccountOptions || [];
+        const liabilityAccountData = this.loanProductAndTemplate.accountingMappingOptions.liabilityAccountOptions || [];
+        this.loanProductAndTemplate.accountingMappingOptions.assetAndLiabilityAccountOptions =
+          assetAccountData.concat(liabilityAccountData);
+      }
 
       this.itemsByDefault = loanProducts.setItemsByDefault(data.configurations);
       this.loanProductAndTemplate['itemsByDefault'] = this.itemsByDefault;
@@ -128,42 +144,48 @@ export class EditLoanProductComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.accountingRuleData = this.accounting.getAccountingRulesForLoans();
+    this.accountingRuleData = this.accounting.getAccountingRulesForLoans(this.loanProductService.isLoanProduct);
     this.buildAdvancedPaymentAllocation();
-    this.advancePaymentStrategy(this.loanProductAndTemplate.transactionProcessingStrategyCode);
-    if (this.deferredIncomeRecognition == null) {
-      this.deferredIncomeRecognition = {};
-    }
-    if (this.isAdvancedPaymentStrategy) {
-      this.paymentAllocation = this.loanProductAndTemplate.paymentAllocation;
-      this.creditAllocation = this.loanProductAndTemplate.creditAllocation;
-      this.supportedInterestRefundTypes = this.loanProductAndTemplate.supportedInterestRefundTypes;
-      if (this.loanProductAndTemplate.enableIncomeCapitalization) {
-        this.deferredIncomeRecognition.capitalizedIncome = {
-          enableIncomeCapitalization: true,
-          capitalizedIncomeCalculationType: this.loanProductAndTemplate.capitalizedIncomeCalculationType.id,
-          capitalizedIncomeStrategy: this.loanProductAndTemplate.capitalizedIncomeStrategy.id,
-          capitalizedIncomeType: this.loanProductAndTemplate.capitalizedIncomeType.id
-        };
-      } else {
-        this.deferredIncomeRecognition.capitalizedIncome = {
-          enableIncomeCapitalization: false
-        };
+    if (this.loanProductService.isLoanProduct) {
+      this.advancePaymentStrategy(this.loanProductAndTemplate.transactionProcessingStrategyCode);
+      if (this.deferredIncomeRecognition == null) {
+        this.deferredIncomeRecognition = {};
       }
-      if (this.loanProductAndTemplate.enableBuyDownFee) {
-        this.deferredIncomeRecognition.buyDownFee = {
-          enableBuyDownFee: true,
-          buyDownFeeCalculationType: this.loanProductAndTemplate.buyDownFeeCalculationType.id,
-          buyDownFeeStrategy: this.loanProductAndTemplate.buyDownFeeStrategy.id,
-          buyDownFeeIncomeType: this.loanProductAndTemplate.buyDownFeeIncomeType.id,
-          merchantBuyDownFee: this.loanProductAndTemplate.merchantBuyDownFee
-        };
-      } else {
-        this.deferredIncomeRecognition.buyDownFee = {
-          enableBuyDownFee: false
-        };
+      if (this.isAdvancedPaymentStrategy) {
+        this.paymentAllocation = this.loanProductAndTemplate.paymentAllocation;
+        this.creditAllocation = this.loanProductAndTemplate.creditAllocation;
+        this.supportedInterestRefundTypes = this.loanProductAndTemplate.supportedInterestRefundTypes;
+        if (this.loanProductAndTemplate.enableIncomeCapitalization) {
+          this.deferredIncomeRecognition.capitalizedIncome = {
+            enableIncomeCapitalization: true,
+            capitalizedIncomeCalculationType: this.loanProductAndTemplate.capitalizedIncomeCalculationType.id,
+            capitalizedIncomeStrategy: this.loanProductAndTemplate.capitalizedIncomeStrategy.id,
+            capitalizedIncomeType: this.loanProductAndTemplate.capitalizedIncomeType.id
+          };
+        } else {
+          this.deferredIncomeRecognition.capitalizedIncome = {
+            enableIncomeCapitalization: false
+          };
+        }
+        if (this.loanProductAndTemplate.enableBuyDownFee) {
+          this.deferredIncomeRecognition.buyDownFee = {
+            enableBuyDownFee: true,
+            buyDownFeeCalculationType: this.loanProductAndTemplate.buyDownFeeCalculationType.id,
+            buyDownFeeStrategy: this.loanProductAndTemplate.buyDownFeeStrategy.id,
+            buyDownFeeIncomeType: this.loanProductAndTemplate.buyDownFeeIncomeType.id,
+            merchantBuyDownFee: this.loanProductAndTemplate.merchantBuyDownFee
+          };
+        } else {
+          this.deferredIncomeRecognition.buyDownFee = {
+            enableBuyDownFee: false
+          };
+        }
       }
     }
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
   }
 
   get loanProductDetailsForm() {
@@ -220,11 +242,14 @@ export class EditLoanProductComponent implements OnInit {
 
   buildAdvancedPaymentAllocation(): void {
     this.advancedPaymentAllocations = this.advancedPaymentStrategy.buildAdvancedPaymentAllocationList(
-      this.loanProductAndTemplate
+      this.loanProductAndTemplate,
+      this.loanProductService.isLoanProduct
     );
-    this.advancedCreditAllocations = this.advancedPaymentStrategy.buildAdvancedCreditAllocationList(
-      this.loanProductAndTemplate
-    );
+    if (this.loanProductService.isLoanProduct) {
+      this.advancedCreditAllocations = this.advancedPaymentStrategy.buildAdvancedCreditAllocationList(
+        this.loanProductAndTemplate
+      );
+    }
   }
 
   setPaymentAllocation(paymentAllocation: PaymentAllocation[]): void {
@@ -252,51 +277,72 @@ export class EditLoanProductComponent implements OnInit {
   }
 
   get loanProductAccountingForm() {
-    return this.loanProductAccountingStep.loanProductAccountingForm;
+    return this.loanProductAccountingStep?.loanProductAccountingForm;
   }
 
   get loanProductFormValid(): boolean {
-    if (this.isAdvancedPaymentStrategy) {
-      return (
-        this.loanProductDetailsForm.valid &&
-        this.loanProductCurrencyForm.valid &&
-        this.loanProductTermsForm.valid &&
-        this.loanProductSettingsForm.valid &&
-        this.loanProductAccountingForm.valid &&
-        this.loanIncomeCapitalizationForm != null &&
-        this.loanIncomeCapitalizationForm.valid
-      );
+    if (this.loanProductService.isLoanProduct) {
+      if (this.isAdvancedPaymentStrategy) {
+        return (
+          this.loanProductDetailsForm.valid &&
+          this.loanProductCurrencyForm.valid &&
+          this.loanProductTermsForm.valid &&
+          this.loanProductSettingsForm.valid &&
+          this.loanProductAccountingForm?.valid &&
+          this.loanIncomeCapitalizationForm != null &&
+          this.loanIncomeCapitalizationForm.valid
+        );
+      } else {
+        return (
+          this.loanProductDetailsForm.valid &&
+          this.loanProductCurrencyForm.valid &&
+          this.loanProductTermsForm.valid &&
+          this.loanProductSettingsForm.valid &&
+          this.loanProductAccountingForm?.valid
+        );
+      }
     } else {
       return (
         this.loanProductDetailsForm.valid &&
         this.loanProductCurrencyForm.valid &&
         this.loanProductTermsForm.valid &&
         this.loanProductSettingsForm.valid &&
-        this.loanProductAccountingForm.valid
+        this.loanProductAccountingForm?.valid
       );
     }
   }
 
   get loanProductFormDirty(): boolean {
-    if (this.isAdvancedPaymentStrategy) {
-      return (
-        !this.loanProductDetailsForm.pristine ||
-        !this.loanProductCurrencyForm.pristine ||
-        !this.loanProductTermsForm.pristine ||
-        !this.loanProductSettingsForm.pristine ||
-        !this.loanProductChargesStep.pristine ||
-        !this.loanProductAccountingForm.pristine ||
-        !(this.loanIncomeCapitalizationForm?.pristine ?? true) ||
-        this.wasPaymentAllocationChanged
-      );
+    if (this.loanProductService.isLoanProduct) {
+      if (this.isAdvancedPaymentStrategy) {
+        return (
+          !this.loanProductDetailsForm.pristine ||
+          !this.loanProductCurrencyForm.pristine ||
+          !this.loanProductTermsForm.pristine ||
+          !this.loanProductSettingsForm.pristine ||
+          !(this.loanProductChargesStep?.pristine ?? true) ||
+          !(this.loanProductAccountingForm?.pristine ?? true) ||
+          !(this.loanIncomeCapitalizationForm?.pristine ?? true) ||
+          this.wasPaymentAllocationChanged
+        );
+      } else {
+        return (
+          !this.loanProductDetailsForm.pristine ||
+          !this.loanProductCurrencyForm.pristine ||
+          !this.loanProductTermsForm.pristine ||
+          !this.loanProductSettingsForm.pristine ||
+          !(this.loanProductChargesStep?.pristine ?? true) ||
+          !(this.loanProductAccountingForm?.pristine ?? true) ||
+          this.wasPaymentAllocationChanged
+        );
+      }
     } else {
       return (
         !this.loanProductDetailsForm.pristine ||
         !this.loanProductCurrencyForm.pristine ||
         !this.loanProductTermsForm.pristine ||
         !this.loanProductSettingsForm.pristine ||
-        !this.loanProductChargesStep.pristine ||
-        !this.loanProductAccountingForm.pristine ||
+        !(this.loanProductAccountingForm?.pristine ?? true) ||
         this.wasPaymentAllocationChanged
       );
     }
@@ -307,73 +353,102 @@ export class EditLoanProductComponent implements OnInit {
   }
 
   get loanProduct() {
-    const loanProduct = {
-      ...this.loanProductDetailsStep.loanProductDetails,
-      ...this.loanProductCurrencyStep.loanProductCurrency,
-      ...this.loanProductTermsStep.loanProductTerms,
-      ...this.loanProductSettingsStep.loanProductSettings,
-      ...this.loanProductChargesStep.loanProductCharges,
-      ...this.loanProductAccountingStep.loanProductAccounting
-    };
-    // Default empty array
-    loanProduct['paymentAllocation'] = [];
-    loanProduct['creditAllocation'] = [];
-    loanProduct['supportedInterestRefundTypes'] = [];
-    if (this.isAdvancedPaymentStrategy) {
-      loanProduct['paymentAllocation'] = this.paymentAllocation;
-      loanProduct['creditAllocation'] = this.creditAllocation;
-      loanProduct['supportedInterestRefundTypes'] = this.supportedInterestRefundTypes;
-      if (this.deferredIncomeRecognition != null) {
-        if (this.deferredIncomeRecognition.capitalizedIncome != null) {
-          loanProduct['enableIncomeCapitalization'] =
-            this.deferredIncomeRecognition.capitalizedIncome.enableIncomeCapitalization;
-          if (this.deferredIncomeRecognition.capitalizedIncome.enableIncomeCapitalization) {
-            loanProduct['capitalizedIncomeCalculationType'] =
-              this.deferredIncomeRecognition.capitalizedIncome.capitalizedIncomeCalculationType;
-            loanProduct['capitalizedIncomeStrategy'] =
-              this.deferredIncomeRecognition.capitalizedIncome.capitalizedIncomeStrategy;
-            loanProduct['capitalizedIncomeType'] =
-              this.deferredIncomeRecognition.capitalizedIncome.capitalizedIncomeType;
+    if (this.loanProductService.isLoanProduct) {
+      const loanProduct = {
+        ...this.loanProductDetailsStep.loanProductDetails,
+        ...this.loanProductCurrencyStep.loanProductCurrency,
+        ...this.loanProductTermsStep.loanProductTerms,
+        ...this.loanProductSettingsStep.loanProductSettings,
+        ...this.loanProductChargesStep.loanProductCharges,
+        ...this.loanProductAccountingStep.loanProductAccounting
+      };
+
+      // Default empty array
+      loanProduct['paymentAllocation'] = [];
+      loanProduct['creditAllocation'] = [];
+      loanProduct['supportedInterestRefundTypes'] = [];
+      if (this.isAdvancedPaymentStrategy) {
+        loanProduct['paymentAllocation'] = this.paymentAllocation;
+        loanProduct['creditAllocation'] = this.creditAllocation;
+        loanProduct['supportedInterestRefundTypes'] = this.supportedInterestRefundTypes;
+        if (this.deferredIncomeRecognition != null) {
+          if (this.deferredIncomeRecognition.capitalizedIncome != null) {
+            loanProduct['enableIncomeCapitalization'] =
+              this.deferredIncomeRecognition.capitalizedIncome.enableIncomeCapitalization;
+            if (this.deferredIncomeRecognition.capitalizedIncome.enableIncomeCapitalization) {
+              loanProduct['capitalizedIncomeCalculationType'] =
+                this.deferredIncomeRecognition.capitalizedIncome.capitalizedIncomeCalculationType;
+              loanProduct['capitalizedIncomeStrategy'] =
+                this.deferredIncomeRecognition.capitalizedIncome.capitalizedIncomeStrategy;
+              loanProduct['capitalizedIncomeType'] =
+                this.deferredIncomeRecognition.capitalizedIncome.capitalizedIncomeType;
+            }
           }
-        }
-        if (this.deferredIncomeRecognition.buyDownFee != null) {
-          loanProduct['enableBuyDownFee'] = this.deferredIncomeRecognition.buyDownFee.enableBuyDownFee;
-          if (this.deferredIncomeRecognition.buyDownFee.enableBuyDownFee) {
-            loanProduct['buyDownFeeCalculationType'] =
-              this.deferredIncomeRecognition.buyDownFee.buyDownFeeCalculationType;
-            loanProduct['buyDownFeeStrategy'] = this.deferredIncomeRecognition.buyDownFee.buyDownFeeStrategy;
-            loanProduct['buyDownFeeIncomeType'] = this.deferredIncomeRecognition.buyDownFee.buyDownFeeIncomeType;
-            loanProduct['merchantBuyDownFee'] = this.deferredIncomeRecognition.buyDownFee.merchantBuyDownFee;
+          if (this.deferredIncomeRecognition.buyDownFee != null) {
+            loanProduct['enableBuyDownFee'] = this.deferredIncomeRecognition.buyDownFee.enableBuyDownFee;
+            if (this.deferredIncomeRecognition.buyDownFee.enableBuyDownFee) {
+              loanProduct['buyDownFeeCalculationType'] =
+                this.deferredIncomeRecognition.buyDownFee.buyDownFeeCalculationType;
+              loanProduct['buyDownFeeStrategy'] = this.deferredIncomeRecognition.buyDownFee.buyDownFeeStrategy;
+              loanProduct['buyDownFeeIncomeType'] = this.deferredIncomeRecognition.buyDownFee.buyDownFeeIncomeType;
+              loanProduct['merchantBuyDownFee'] = this.deferredIncomeRecognition.buyDownFee.merchantBuyDownFee;
+            }
           }
         }
       }
+      return loanProduct;
+    } else {
+      const loanProduct = {
+        ...this.loanProductDetailsStep.loanProductDetails,
+        ...this.loanProductCurrencyStep.loanProductCurrency,
+        ...this.loanProductTermsStep.loanProductTerms,
+        ...this.loanProductSettingsStep.loanProductSettings,
+        ...this.loanProductAccountingStep.loanProductAccounting
+      };
+      loanProduct['paymentAllocation'] = this.paymentAllocation;
+      return loanProduct;
     }
-    return loanProduct;
   }
 
   submit() {
     const loanProduct = this.loanProducts.buildPayload(this.loanProduct, this.itemsByDefault);
-    if (loanProduct['useDueForRepaymentsConfigurations']) {
-      loanProduct['dueDaysForRepaymentEvent'] = null;
-      loanProduct['overDueDaysForRepaymentEvent'] = null;
-    }
-    if (this.isAdvancedPaymentStrategy) {
-      loanProduct['supportedInterestRefundTypes'] = this.mapStringEnumOptionToIdList(
-        loanProduct['supportedInterestRefundTypes']
-      );
-    } else {
-      delete loanProduct['supportedInterestRefundTypes'];
-      delete loanProduct['daysInYearCustomStrategy'];
-    }
-    delete loanProduct['useDueForRepaymentsConfigurations'];
 
-    this.productsService.updateLoanProduct(this.loanProductAndTemplate.id, loanProduct).subscribe((response: any) => {
+    if (this.loanProductService.isLoanProduct) {
+      if (loanProduct['useDueForRepaymentsConfigurations']) {
+        loanProduct['dueDaysForRepaymentEvent'] = null;
+        loanProduct['overDueDaysForRepaymentEvent'] = null;
+      }
+      if (this.isAdvancedPaymentStrategy) {
+        loanProduct['supportedInterestRefundTypes'] = this.mapStringEnumOptionToIdList(
+          loanProduct['supportedInterestRefundTypes']
+        );
+      } else {
+        delete loanProduct['supportedInterestRefundTypes'];
+        delete loanProduct['daysInYearCustomStrategy'];
+      }
+      delete loanProduct['useDueForRepaymentsConfigurations'];
+    }
+
+    const request$ = this.isCloneMode
+      ? this.productsService.createLoanProduct(this.loanProductService.loanProductPath, loanProduct)
+      : this.productsService.updateLoanProduct(
+          this.loanProductService.loanProductPath,
+          this.loanProductAndTemplate.id,
+          loanProduct
+        );
+
+    request$.subscribe((response: any) => {
       this.router.navigate(
         [
           '../../',
           response.resourceId
         ],
-        { relativeTo: this.route }
+        {
+          queryParams: {
+            productType: this.loanProductService.productType.value
+          },
+          relativeTo: this.route
+        }
       );
     });
   }

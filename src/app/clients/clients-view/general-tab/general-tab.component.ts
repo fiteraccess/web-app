@@ -7,8 +7,9 @@
  */
 
 /** Angular Imports */
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 /** Custom Services. */
@@ -41,10 +42,10 @@ import { CurrencyPipe } from '@angular/common';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ReportsService } from 'app/reports/reports.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { Subject } from 'rxjs';
-import { takeUntil, catchError } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { AlertService } from 'app/core/alert/alert.service';
 import { EMPTY } from 'rxjs';
+import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 
 /**
  * General Tab component.
@@ -78,12 +79,13 @@ import { EMPTY } from 'rxjs';
     DateFormatPipe,
     FormatNumberPipe,
     CurrencyPipe
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class GeneralTabComponent implements OnDestroy {
-  private destroy$ = new Subject<void>();
   private alertService = inject(AlertService);
   private sanitizer = inject(DomSanitizer);
+  private destroyRef = inject(DestroyRef);
   pdfUrl: SafeResourceUrl | null = null;
   rawPdfUrl: string | null = null;
   showPdf: boolean = false;
@@ -98,7 +100,6 @@ export class GeneralTabComponent implements OnDestroy {
     this.reportsService
       .getPentahoRunReportData('LoanApplicationReport', formData, tenantIdentifier, locale, dateFormat)
       .pipe(
-        takeUntil(this.destroy$),
         catchError((error): any => {
           this.showPdf = false;
           if (this.rawPdfUrl) {
@@ -111,7 +112,8 @@ export class GeneralTabComponent implements OnDestroy {
             message: 'Failed to load Loan Application PDF report.'
           });
           return EMPTY;
-        })
+        }),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((res: any) => {
         if (this.rawPdfUrl) {
@@ -137,8 +139,6 @@ export class GeneralTabComponent implements OnDestroy {
   }
 
   ngOnDestroy() {
-    this.destroy$.next();
-    this.destroy$.complete();
     if (this.rawPdfUrl) {
       URL.revokeObjectURL(this.rawPdfUrl);
       this.rawPdfUrl = null;
@@ -155,6 +155,7 @@ export class GeneralTabComponent implements OnDestroy {
   /** Open Loan Accounts Columns */
   openLoansColumns: string[] = [
     'Account No',
+    'Product Type',
     'Loan Account',
     'Original Loan',
     'Loan Balance',
@@ -165,6 +166,7 @@ export class GeneralTabComponent implements OnDestroy {
   /** Closed Loan Accounts Columns */
   closedLoansColumns: string[] = [
     'Account No',
+    'Product Type',
     'Loan Account',
     'Original Loan',
     'Loan Balance',
@@ -175,6 +177,16 @@ export class GeneralTabComponent implements OnDestroy {
   ];
   /** Open Savings Accounts Columns */
   openSavingsColumns: string[] = [
+    'Account No',
+    'External Id',
+    'Saving Account',
+    'Last Active',
+    'Balance',
+    'Available Balance',
+    'Actions'
+  ];
+  /** Open Fixed and Recurring Deposit Accounts Columns */
+  openDepositColumns: string[] = [
     'Account No',
     'Saving Account',
     'Last Active',
@@ -226,6 +238,7 @@ export class GeneralTabComponent implements OnDestroy {
   clientAccountData: any;
   /** Loan Accounts Data */
   loanAccounts: any[] = [];
+  workingCapitalLoanAccounts: any[] = [];
   /** Savings Accounts Data */
   savingAccounts: any[] = [];
   /** Shares Accounts Data */
@@ -269,23 +282,28 @@ export class GeneralTabComponent implements OnDestroy {
    * @param {Router} router Router
    */
   constructor() {
-    this.route.data.subscribe(
-      (data: { clientAccountsData: any; clientChargesData: any; clientSummary: any; clientCollateralData: any }) => {
-        this.clientAccountData = data.clientAccountsData;
-        this.savingAccounts = data.clientAccountsData?.savingsAccounts ?? [];
-        this.loanAccounts = data.clientAccountsData?.loanAccounts ?? [];
-        this.shareAccounts = data.clientAccountsData?.shareAccounts ?? [];
+    this.route.data
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(
+        (data: { clientAccountsData: any; clientChargesData: any; clientSummary: any; clientCollateralData: any }) => {
+          this.clientAccountData = data.clientAccountsData;
+          this.savingAccounts = data.clientAccountsData?.savingsAccounts ?? [];
+          this.loanAccounts = [];
+          this.processLoanAccounts(data.clientAccountsData?.loanAccounts ?? [], 'loan');
+          this.processLoanAccounts(data.clientAccountsData?.workingCapitalLoanAccounts ?? [], 'working-capital');
+          this.workingCapitalLoanAccounts = data.clientAccountsData?.workingCapitalLoanAccounts ?? [];
+          this.shareAccounts = data.clientAccountsData?.shareAccounts ?? [];
 
-        this.upcomingCharges = data.clientChargesData?.pageItems ?? [];
+          this.upcomingCharges = data.clientChargesData?.pageItems ?? [];
 
-        this.collaterals = data.clientCollateralData ?? [];
+          this.collaterals = data.clientCollateralData ?? [];
 
-        this.clientid = this.route.parent.snapshot.params['clientId'];
+          this.clientid = this.route.parent.snapshot.params['clientId'];
 
-        // Compute performance history from accounts data
-        this.computePerformanceHistory(data.clientAccountsData ?? { loanAccounts: [], savingsAccounts: [] });
-      }
-    );
+          // Compute performance history from accounts data
+          this.computePerformanceHistory(data.clientAccountsData ?? { loanAccounts: [], savingsAccounts: [] });
+        }
+      );
   }
 
   private computePerformanceHistory(accountsData: any) {
@@ -324,8 +342,11 @@ export class GeneralTabComponent implements OnDestroy {
       }
       return false;
     }).length;
-    // Total Savings: sum of balances
-    this.performanceHistory.totalSavings = allSavings.reduce((sum: number, s: any) => sum + (s.accountBalance || 0), 0);
+    // Available Savings (WEB-1267): sum of balances net of holds; Fineract before 1.15 omits availableBalance
+    this.performanceHistory.totalSavings = allSavings.reduce(
+      (sum: number, s: any) => sum + (s.availableBalance ?? s.accountBalance ?? 0),
+      0
+    );
   }
 
   /**
@@ -416,5 +437,18 @@ export class GeneralTabComponent implements OnDestroy {
     } else {
       return 'labels.buttons.View Closed Accounts';
     }
+  }
+
+  loanProductTypeLabel(productType: string): string {
+    return LoanProductService.productTypeLabel(productType);
+  }
+
+  private processLoanAccounts(accounts: any[], productType: string): void {
+    accounts.map((account: any) => {
+      this.loanAccounts.push({
+        productType: productType,
+        ...account
+      });
+    });
   }
 }

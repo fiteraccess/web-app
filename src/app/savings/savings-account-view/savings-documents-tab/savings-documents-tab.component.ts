@@ -6,7 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { SavingsService } from 'app/savings/savings.service';
@@ -26,7 +27,8 @@ import { RestrictionsService } from 'app/savings/restrictions/restrictions.servi
     ...STANDALONE_SHARED_IMPORTS,
     EntityDocumentsTabComponent,
     MatTableModule
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SavingsDocumentsTabComponent {
   private route = inject(ActivatedRoute);
@@ -34,6 +36,8 @@ export class SavingsDocumentsTabComponent {
   private settingsService = inject(SettingsService);
   private restrictionsService = inject(RestrictionsService);
   dialog = inject(MatDialog);
+  private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Stores the resolved savings documents data */
   entityDocuments: any;
@@ -60,7 +64,7 @@ export class SavingsDocumentsTabComponent {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor() {
-    this.route.data.subscribe((data: { savingsDocuments: any }) => {
+    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { savingsDocuments: any }) => {
       this.setSavingsDocumentsData(data.savingsDocuments);
     });
     this.entityId = this.route.parent.snapshot.paramMap.get('savingAccountId');
@@ -68,9 +72,15 @@ export class SavingsDocumentsTabComponent {
     const accountNumber = this.route.parent.snapshot.data['savingsAccountData']?.accountNo;
     if (accountNumber) {
       this.restrictionsService.listDocuments(accountNumber).subscribe({
-        next: (documents) => (this.customerDocuments = documents),
+        next: (documents) => {
+          this.customerDocuments = documents;
+          this.cdr.markForCheck();
+        },
         // A customer with no documents, or a core that cannot list them, must not blank the account's own.
-        error: () => (this.customerDocuments = [])
+        error: () => {
+          this.customerDocuments = [];
+          this.cdr.markForCheck();
+        }
       });
     }
   }

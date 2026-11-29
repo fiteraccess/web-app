@@ -40,7 +40,10 @@ describe('Settlement routes', () => {
   });
 
   it('serves Operations Health where the menu links to it', () => {
-    expect(routes.map((entry) => entry.path)).toContain('settlement/operations-health');
+    // The module is lazy-loaded under /settlement (app-routing), so its own routes start at ''.
+    const appRouting = readFileSync(join(__dirname, '../app-routing.module.ts'), 'utf8');
+    expect(appRouting).toContain("path: 'settlement'");
+    expect(routes.map((entry) => entry.path)).toContain('operations-health');
   });
 
   it('gives every titled route a translated browser tab title', () => {

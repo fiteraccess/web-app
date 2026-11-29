@@ -35,7 +35,10 @@ const config: Config = {
   moduleNameMapper: {
     '^app/(.*)$': '<rootDir>/src/app/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
-    '^@pipes/(.*)$': '<rootDir>/src/app/pipes/$1'
+    '^@pipes/(.*)$': '<rootDir>/src/app/pipes/$1',
+    '^environments/(.*)$': '<rootDir>/src/environments/$1',
+    '^\\.\\/\\.env$': '<rootDir>/src/environments/.env.ts',
+    'src/environments/.env$': '<rootDir>/src/environments/.env.ts'
   },
 
   // An array of directory names to be searched recursively up from the requiring module's location
@@ -79,9 +82,10 @@ const config: Config = {
     ]
   },
 
-  // An array of regexp pattern strings that are matched against all source file paths, matched files will skip transformation.
-  // @material/web ships untranspiled ESM, so it must be transformed rather than skipped
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@angular|@fortawesome|@material|lit|@lit)']
+  // An array of regexp pattern strings that are matched against all source file paths, matched files will skip transformation
+  transformIgnorePatterns: [
+    'node_modules/(?!.*\\.mjs$|@angular|@fortawesome|@material|lit|lit-element|lit-html|@lit|@lit-labs)'
+  ]
 };
 
 export default config;

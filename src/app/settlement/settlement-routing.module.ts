@@ -35,7 +35,7 @@ const stepRoutes: Routes = OPS_TABS.filter((tab) => tab.step !== null).map((tab)
 const routes: Routes = [
   Route.withShell([
     {
-      path: 'settlement',
+      path: '',
       data: { title: 'Settlement', breadcrumb: 'Settlement', addBreadcrumbLink: false },
       children: [
         {

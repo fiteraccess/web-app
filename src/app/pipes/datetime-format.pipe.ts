@@ -40,6 +40,9 @@ export class DatetimeFormatPipe implements PipeTransform, OnDestroy {
 
     let dateVal: Moment;
     if (Array.isArray(value)) {
+      if (value.length < 3) {
+        return '';
+      }
       const [
         y,
         m,
@@ -74,6 +77,6 @@ export class DatetimeFormatPipe implements PipeTransform, OnDestroy {
       return dateVal.format(defaultDatetimeFormat);
     }
 
-    return dateVal.format(datetimeFormat);
+    return dateVal.format(this.dateUtils.angularToMomentFormat(datetimeFormat));
   }
 }

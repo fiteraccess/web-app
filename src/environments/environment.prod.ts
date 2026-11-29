@@ -14,6 +14,26 @@ const loadedEnv = window['env'] || {};
 const base = loadedEnv['fineractApiUrl'];
 const provider = loadedEnv['apiProvider'];
 
+const parsedMinLength = Number(loadedEnv.minPasswordLength);
+const resolvedMinPasswordLength = Number.isInteger(parsedMinLength) && parsedMinLength > 0 ? parsedMinLength : 8;
+
+// Domain labels can't contain dots, so `example..com` can't slip through as a valid host.
+const DEFAULT_EMAIL_REGEX = '^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$';
+function isValidRegex(pattern: string): boolean {
+  try {
+    new RegExp(pattern);
+    return true;
+  } catch {
+    return false;
+  }
+}
+// Guards against a malformed override (e.g. an unbalanced `[`) throwing inside
+// Validators.pattern and preventing the Create Client form from opening.
+const resolvedEmailRegex =
+  loadedEnv['externalEmailRegex'] && isValidRegex(loadedEnv['externalEmailRegex'])
+    ? loadedEnv['externalEmailRegex']
+    : DEFAULT_EMAIL_REGEX;
+
 export const environment = {
   production: true,
   version: env.mifos_x.version,
@@ -35,7 +55,7 @@ export const environment = {
   apiActuator: loadedEnv.apiActuator || '/fineract-provider',
   serverUrl: '',
   oauth: {
-    enabled: loadedEnv.oauthServerEnabled === true,
+    enabled: loadedEnv.oauthServerEnabled === 'true' || loadedEnv.oauthServerEnabled === true,
     serverUrl: loadedEnv.oauthServerUrl || '',
     logoutUrl: loadedEnv.oauthServerLogoutUrl || '',
     appId: loadedEnv.oauthAppId || '',
@@ -54,16 +74,22 @@ export const environment = {
   },
   defaultLanguage: loadedEnv['defaultLanguage'] || 'en-US',
   supportedLanguages:
-    loadedEnv['supportedLanguages'] || 'cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW',
+    loadedEnv['supportedLanguages'] || 'az-AZ,cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW',
   defaultFormatDate: loadedEnv['defaultFormatDate'] || '',
   defaultFormatDatetime: loadedEnv['defaultFormatDatetime'] || '',
   preloadClients: loadedEnv['preloadClients'] || true,
 
   defaultCharDelimiter: loadedEnv['defaultCharDelimiter'] || ',',
 
-  displayBackEndInfo: loadedEnv['displayBackEndInfo'] || 'true',
+  // Backend info is available in the System Information view, so it is hidden by default
+  displayBackEndInfo: loadedEnv['displayBackEndInfo'] || 'false',
   displayTenantSelector: loadedEnv['displayTenantSelector'] || 'true',
   /** Production mode - when true, shows minimal hero with only branding at bottom */
+  /**
+   * Access: show screens that need Mifos plugin endpoints Fineract 1.16.1 does not serve.
+   * Off by default; see app/core/feature-gate/plugin-features.ts.
+   */
+  enablePluginFeatures: loadedEnv['enablePluginFeatures'] === 'true' || loadedEnv['enablePluginFeatures'] === true,
   productionMode: loadedEnv['productionMode'] === 'true' || loadedEnv['productionMode'] === true || false,
   tenantLogoUrl: loadedEnv['tenantLogoUrl'] || 'assets/images/access-bank-logo.png',
   tenantLogoUrlDark: loadedEnv['tenantLogoUrlDark'] || 'assets/images/access-bank-logo.png',
@@ -85,6 +111,25 @@ export const environment = {
   mifosInterbankTransfersEnabled:
     loadedEnv['mifosInterbankTransfersEnabled'] !== 'false' && loadedEnv['mifosInterbankTransfersEnabled'] !== false,
 
+  /**
+   * Tenant Management administration UI: deployment master switch.
+   * Off by default; set MIFOS_ENABLE_TENANT_MANAGEMENT=true where the Fineract tenant management
+   * plugin is installed. A server without it has no /v1/admin/tenants endpoint at all, so the
+   * section stays hidden rather than offering a feature that cannot work.
+   */
+  enableTenantManagement:
+    loadedEnv['enableTenantManagement'] === 'true' || loadedEnv['enableTenantManagement'] === true || false,
+
+  /**
+   * Mifos Copilot AI assistant: deployment master switch (level 1 feature flag).
+   * Off by default; set MIFOS_ENABLE_COPILOT=true to load the panel for a deployment.
+   * When off, the panel never renders and its lazy chunk is never downloaded.
+   */
+  enableCopilot: loadedEnv['enableCopilot'] === 'true' || loadedEnv['enableCopilot'] === true || false,
+  /** Base URL of the Mifos MCP server the Copilot talks to. */
+  // 'mock' serves fixture responses until a Copilot gateway is deployed (ADR-001).
+  copilotMcpBaseUrl: loadedEnv['copilotMcpBaseUrl'] || 'mock',
+
   /** Remittance Module Integration */
   mifosRemittanceApiUrl: loadedEnv['mifosRemittanceApiClientUrl'] || '',
   mifosRemittanceApiProvider: loadedEnv['mifosRemittanceApiProvider'] || '',
@@ -94,7 +139,20 @@ export const environment = {
   mifosRemittanceApiHeader: loadedEnv['mifosRemittanceApiClientHeader'] || '',
   mifosRemittanceApiKey: loadedEnv['mifosRemittanceApiClientKey'] || '',
 
-  minPasswordLength: loadedEnv['minPasswordLength'] || 12,
+  /**
+   * Postal Code Lookup — auto-fill city/state/country from postal code.
+   * Uses external Zippopotam.us API. Disable for deployments with strict privacy requirements.
+   */
+  enablePostalCodeLookup:
+    loadedEnv['enablePostalCodeLookup'] === 'true' || loadedEnv['enablePostalCodeLookup'] === true || false,
+
+  enableClientAddressLocation:
+    loadedEnv['enableClientAddressLocation'] === 'true' || loadedEnv['enableClientAddressLocation'] === true || false,
+
+  minPasswordLength: resolvedMinPasswordLength,
+  passwordRegex:
+    loadedEnv.passwordRegex ||
+    `^(?!.*(.)\\1)(?!.*\\s)(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^\\w\\s]).{${resolvedMinPasswordLength},50}$`,
 
   /** External National ID System integration */
   enableExternalNationalIdSystem:
@@ -105,6 +163,9 @@ export const environment = {
   externalNationalIdSystemApiHeader: loadedEnv['externalNationalIdSystemApiHeader'] || '',
   externalNationalIdSystemApiKey: loadedEnv['externalNationalIdSystemApiKey'] || '',
   externalNationalIdRegex: loadedEnv['externalNationalIdRegex'] || '',
+
+  /** Email format validation regex, overridable per deployment. */
+  externalEmailRegex: resolvedEmailRegex,
 
   /**
    * Hide client data information (mask client names with *)
@@ -121,7 +182,13 @@ export const environment = {
    */
   productionModeEnableRBAC:
     loadedEnv['productionModeEnableRBAC'] === 'true' || loadedEnv['productionModeEnableRBAC'] === true || false,
+  enableGlobalDashboard:
+    loadedEnv['enableGlobalDashboard'] === 'true' || loadedEnv['enableGlobalDashboard'] === true || false,
 
+  /** CB-ILD Credit Bureau plugin base URL */
+  /** CB-ILD feature flag — set cbIldEnabled=true in env to show CB-ILD tabs */
+  cbIldEnabled: loadedEnv['cbIldEnabled'] === 'true' || loadedEnv['cbIldEnabled'] === true || false,
+  pluginBaseUrl: loadedEnv['pluginBaseUrl'] || 'https://cbild.mifos.community',
   OIDC: {
     // Support legacy FINERACT_PLUGIN_OIDC_* variable names for backward compatibility
     oidcServerEnabled:

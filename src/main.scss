@@ -900,3 +900,18 @@ mat-card {
     margin: 1.5cm;
   }
 }
+
+// Working capital breach select panel (layout only; carried from upstream so the WC breach
+// option rows are not clipped — no colours or theme tokens)
+.breach-select-panel {
+  min-width: min(480px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px);
+
+  .mat-mdc-option {
+    .mdc-list-item__primary-text {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}

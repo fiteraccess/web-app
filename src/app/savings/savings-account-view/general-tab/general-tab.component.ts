@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SavingsService } from '../../savings.service';
 import { GoalSavingsSummary } from '../../models/goal-savings-summary.model';
@@ -30,13 +30,15 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     DateFormatPipe,
     FormatNumberPipe,
     YesnoPipe
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class GeneralTabComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private savingsService = inject(SavingsService);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
   goalSummary: GoalSavingsSummary | null = null;
   goalSummaryError = false;
   isGoal = false;
@@ -61,8 +63,14 @@ export class GeneralTabComponent {
           .getGoalSavingsSummary(this.savingsAccountData.accountNo)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
-            next: (summary) => (this.goalSummary = summary),
-            error: () => (this.goalSummaryError = true)
+            next: (summary) => {
+              this.goalSummary = summary;
+              this.cdr.markForCheck();
+            },
+            error: () => {
+              this.goalSummaryError = true;
+              this.cdr.markForCheck();
+            }
           });
       }
       const status = this.savingsAccountData.status.value;

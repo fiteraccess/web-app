@@ -11,7 +11,12 @@
     <mat-card-title-group class="header-title-group">
       <div>
         <div>
-          <img mat-card-md-image class="profile-image" src="assets/images/center_placeholder.png" />
+          <img
+            mat-card-md-image
+            class="profile-image"
+            src="assets/images/center_placeholder.png"
+            alt="{{ 'labels.alt.Center profile placeholder' | translate }}"
+          />
         </div>
       </div>
 
@@ -109,9 +114,9 @@
           </mat-icon>
           <span>{{ 'labels.buttons.Edit' | translate }}</span>
         </button>
-        <button [disabled]="true" mat-menu-item *mifosxHasPermission="'CREATE_GROUP'">
+        <button mat-menu-item *mifosxHasPermission="'CREATE_GROUP'" (click)="doAction('Add Group')">
           <mat-icon matListIcon>
-            <fa-icon icon="add" size="sm"></fa-icon>
+            <fa-icon icon="plus" size="sm"></fa-icon>
           </mat-icon>
           <span>{{ 'labels.buttons.Add Group' | translate }}</span>
         </button>
