@@ -30,6 +30,7 @@ import { InboxRow } from '../synapse-inbox.model';
 @Component({
   selector: 'mifosx-synapse-inbox-rollback-dialog',
   templateUrl: './synapse-inbox-rollback-dialog.component.html',
+  styleUrls: ['./synapse-inbox-rollback-dialog.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatDialogTitle,

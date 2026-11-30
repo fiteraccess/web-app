@@ -14,7 +14,7 @@
         'labels.text.Fail and roll back prompt' | translate: { eventType: row.eventType, account: row.accountId ?? '—' }
       }}
     </p>
-    <mat-form-field style="width: 100%">
+    <mat-form-field class="reason">
       <mat-label>{{ 'labels.inputs.Reason' | translate }}</mat-label>
       <textarea matInput formControlName="reason" rows="3" maxlength="500" required></textarea>
       @if (form.controls.reason.hasError('required')) {
