@@ -1014,6 +1014,8 @@
       "Home": "Home"
     },
     "buttons": {
+      "Fail and roll back": "Fail and roll back",
+      "Roll back": "Roll back",
       "Accept Transfer": "Accept Transfer",
       "Actions": "Actions",
       "Activate": "Activate",
@@ -1743,6 +1745,8 @@
       "NotEqual": "Not equal"
     },
     "heading": {
+      "Fail and roll back": "Fail and roll back",
+      "Retry inbox message": "Retry inbox message",
       "Cash Payment": "Cash Payment",
       "Catalog Updates": "Catalog Updates",
       "Confirmation": "Confirmation",
@@ -2479,6 +2483,8 @@
       "Edit schedule of job": "Edit schedule of {{job}}"
     },
     "inputs": {
+      "Synapse Inbox": "Synapse Inbox",
+      "Attempts": "Attempts",
       "Breach Start Type": "Breach Start Type",
       "Calculated Annual EIR": "Calculated Annual EIR",
       "Daily Effective Rate": "Daily Effective Rate",
@@ -4945,6 +4951,16 @@
       "Balance Cap": "Balance Cap"
     },
     "text": {
+      "Synapse inbox description": "Messages Synapse could not deliver to Fineract. Retry one after the Fineract cause is fixed, or fail it and roll its transaction back.",
+      "Fail and roll back prompt": "This undoes the {{eventType}} transaction on account {{account}} in every ledger that holds it. It cannot be undone.",
+      "I confirm Fineract holds no posting for this message": "I confirm Fineract holds no posting for this message",
+      "Retry inbox message prompt": "Send this {{eventType}} message to Fineract again now",
+      "Inbox message queued for retry": "Queued for retry. Refresh to see the result.",
+      "Inbox message rolled back": "The transaction was rolled back.",
+      "Inbox action failed": "The action could not be completed.",
+      "You do not have permission to view the Synapse inbox": "You do not have permission to view the Synapse inbox.",
+      "The Synapse inbox could not be loaded": "The Synapse inbox could not be loaded.",
+      "No inbox messages need attention": "No inbox messages need attention.",
       "Clone": "Clone",
       "Clone Loan Product": "Clone Loan Product",
       "Near Breach": "Near Breach",

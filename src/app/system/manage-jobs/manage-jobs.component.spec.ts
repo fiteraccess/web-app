@@ -74,19 +74,20 @@ describe('Manage Jobs tabs', () => {
     return fixture.debugElement.query(By.directive(MatTabGroup)).componentInstance;
   }
 
-  it('adds the Synapse Jobs tab after COB for users who may read Synapse jobs', () => {
+  it('adds the Synapse Jobs and Synapse Inbox tabs after COB for users who may read Synapse jobs', () => {
     const fixture = create(['READ_SYNAPSEJOB']);
 
     expect(tabGroup(fixture)._tabs.map((tab) => tab.textLabel)).toEqual([
       'labels.inputs.Scheduler Jobs',
       'labels.inputs.Workflow Jobs',
       'labels.inputs.COB',
-      'labels.inputs.Synapse Jobs'
+      'labels.inputs.Synapse Jobs',
+      'labels.inputs.Synapse Inbox'
     ]);
     expect(tabGroup(fixture).selectedIndex).toBe(0);
   });
 
-  it('leaves the Synapse Jobs tab out for everyone else', () => {
+  it('leaves the Synapse tabs out for everyone else', () => {
     const fixture = create(['READ_SCHEDULER'], 'synapse');
 
     expect(tabGroup(fixture)._tabs.length).toBe(3);

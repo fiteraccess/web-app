@@ -15,6 +15,7 @@ import { ManageSchedulerJobsComponent } from './scheduler-jobs/manage-scheduler-
 import { WorkflowJobsComponent } from './workflow-jobs/workflow-jobs.component';
 import { CobWorkflowComponent } from './cob-workflow/cob-workflow.component';
 import { SynapseJobsComponent } from './synapse-jobs/synapse-jobs.component';
+import { SynapseInboxComponent } from './synapse-inbox/synapse-inbox.component';
 import { canReadSynapseJobs } from './synapse-jobs/synapse-jobs-permissions';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -35,7 +36,8 @@ const SYNAPSE_TAB_INDEX = 3;
     ManageSchedulerJobsComponent,
     WorkflowJobsComponent,
     CobWorkflowComponent,
-    SynapseJobsComponent
+    SynapseJobsComponent,
+    SynapseInboxComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -1,0 +1,37 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h1 mat-dialog-title>{{ 'labels.heading.Fail and roll back' | translate }}</h1>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div mat-dialog-content class="layout-column gap-10px">
+    <p>
+      {{
+        'labels.text.Fail and roll back prompt' | translate: { eventType: row.eventType, account: row.accountId ?? '—' }
+      }}
+    </p>
+    <mat-form-field style="width: 100%">
+      <mat-label>{{ 'labels.inputs.Reason' | translate }}</mat-label>
+      <textarea matInput formControlName="reason" rows="3" maxlength="500" required></textarea>
+      @if (form.controls.reason.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Reason' | translate }} {{ 'labels.commons.is' | translate }}
+          <strong>{{ 'labels.commons.required' | translate }}</strong>
+        </mat-error>
+      }
+    </mat-form-field>
+    <mat-checkbox formControlName="confirmFineractAbsent" class="confirm-absent">
+      {{ 'labels.text.I confirm Fineract holds no posting for this message' | translate }}
+    </mat-checkbox>
+  </div>
+  <mat-dialog-actions align="end">
+    <button type="button" mat-raised-button mat-dialog-close>{{ 'labels.buttons.Cancel' | translate }}</button>
+    <button type="submit" mat-raised-button color="warn" class="confirm-rollback" [disabled]="form.invalid">
+      {{ 'labels.buttons.Fail and roll back' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>
