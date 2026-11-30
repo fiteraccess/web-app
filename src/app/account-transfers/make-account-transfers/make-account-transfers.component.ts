@@ -7,27 +7,33 @@
  */
 
 /** Angular Imports */
-import { Component, OnInit, AfterViewInit, ViewChild, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
 import {
-  AbstractControl,
-  UntypedFormBuilder,
-  UntypedFormGroup,
-  ValidationErrors,
-  Validators,
-  FormsModule
-} from '@angular/forms';
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  inject,
+  DestroyRef
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, FormsModule } from '@angular/forms';
 
 /** Custom Services */
 import { AccountTransfersService } from '../account-transfers.service';
+import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
+import { TranslateService } from '@ngx-translate/core';
 
 /** Environment Configuration */
 import { environment } from '../../../environments/environment';
 import { MatDivider } from '@angular/material/divider';
 import { MatHint } from '@angular/material/form-field';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatAutocompleteTrigger, MatAutocomplete } from '@angular/material/autocomplete';
 import {
   MatStepper,
@@ -62,17 +68,23 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatStepperNext,
     MatStepperPrevious,
     FaIconComponent,
-    CdkTextareaAutosize
-  ]
+    CdkTextareaAutosize,
+    MatProgressSpinner
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
-  private formBuilder = inject(UntypedFormBuilder);
+  private formBuilder = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private accountTransfersService = inject(AccountTransfersService);
+  private organizationService = inject(OrganizationService);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
   private clientsService = inject(ClientsService);
+  private translateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Stepper reference */
   @ViewChild('transferStepper') transferStepper: MatStepper;
@@ -84,9 +96,9 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   /** Maximum date allowed. */
   maxDate = new Date(2100, 0, 1);
   /** Beneficiary selection form (Step 1) */
-  beneficiaryForm: UntypedFormGroup;
+  beneficiaryForm: FormGroup;
   /** Transfer details form (Step 2) */
-  transferDetailsForm: UntypedFormGroup;
+  transferDetailsForm: FormGroup;
   /** To Office Type Data */
   toOfficeTypeData: any;
   /** To Client Type Data */
@@ -105,6 +117,8 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   clientsData: any;
   /** interbank transfer */
   interbank: boolean = false;
+  /** Payment types an account-to-account transfer can be recorded with; Synapse requires one. */
+  paymentTypeOptions: any[] = [];
   /** Interbank transfer form flag */
   interbankTransferForm: boolean = false;
   balance: number = 0;
@@ -119,7 +133,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
    * Retrieves the standing instructions template from `resolve`.
    */
   constructor() {
-    this.route.data.subscribe((data: { accountTransferTemplate: any }) => {
+    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { accountTransferTemplate: any }) => {
       this.accountTransferTemplateData = data.accountTransferTemplate;
       this.setParams();
       this.setOptions();
@@ -159,6 +173,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
     this.maxDate = this.settingsService.businessDate;
     if (!this.interbank) {
       this.createNormalBeneficiaryForm();
+      this.loadPaymentTypes();
     } else {
       this.createEmptyInterbankBeneficiaryForm();
     }
@@ -255,6 +270,21 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
         Validators.required
       ]
     });
+    if (!this.interbank) {
+      this.transferDetailsForm.addControl('paymentTypeId', this.formBuilder.control('', Validators.required));
+    }
+  }
+
+  loadPaymentTypes() {
+    this.organizationService
+      .getPaymentTypes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((paymentTypes: any[]) => (this.paymentTypeOptions = paymentTypes));
+  }
+
+  getSelectedPaymentTypeName(): string {
+    const id = this.transferDetailsForm.get('paymentTypeId')?.value;
+    return this.paymentTypeOptions.find((paymentType) => paymentType.id === id)?.name || '';
   }
 
   amountExceedsBalanceValidator(control: AbstractControl): ValidationErrors | null {
@@ -303,14 +333,22 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
    */
   ngAfterViewInit() {
     if (!this.interbank && this.beneficiaryForm) {
-      this.beneficiaryForm.controls.toClientId.valueChanges.subscribe((value: any) => {
-        if (typeof value === 'string' && value.length >= 2) {
-          this.clientsService.getFilteredClients('displayName', 'ASC', true, value).subscribe((data: any) => {
-            this.clientsData = data.pageItems;
-          });
-          this.changeEvent();
-        }
-      });
+      this.beneficiaryForm.controls.toClientId.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((value: any) => {
+          if (typeof value === 'string' && value.length >= 2) {
+            const searchedValue = value;
+            this.clientsService.getFilteredClients('displayName', 'ASC', true, value).subscribe((data: any) => {
+              if (this.beneficiaryForm.controls.toClientId.value !== searchedValue) {
+                return;
+              }
+              this.clientsData = data.pageItems;
+              this.cdr.markForCheck();
+            });
+          } else if (typeof value === 'number') {
+            this.changeEvent();
+          }
+        });
     }
   }
 
@@ -384,19 +422,21 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
 
     this.accountTransfersService.createAccountTransfer(makeAccountTransferData).subscribe(
       (response: any) => {
-        this.isLoading = false;
         this.transferComplete = true;
         this.transferSuccess = true;
         this.transferReferenceId = response?.resourceId || response?.transactionId || '';
         this.transferStepper.next();
+        this.isLoading = false;
       },
       (error: any) => {
-        this.isLoading = false;
         this.transferComplete = true;
         this.transferSuccess = false;
         this.transferErrorMessage =
-          error?.error?.defaultUserMessage || error?.message || 'An unexpected error occurred.';
+          error?.error?.defaultUserMessage ||
+          error?.message ||
+          this.translateService.instant('errors.generic.unexpectedShort');
         this.transferStepper.next();
+        this.isLoading = false;
       }
     );
   }
@@ -432,20 +472,22 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
 
     this.accountTransfersService.sendInterbankTransfer(JSON.stringify(payload)).subscribe(
       (trnsfr) => {
-        this.isLoading = false;
         this.transferComplete = true;
         this.transferSuccess = true;
-        this.transferReferenceId = trnsfr?.systemMessage || '';
+        this.transferReferenceId = trnsfr?.transactionId || trnsfr?.homeTransactionId || '';
         this.transferStepper.next();
+        this.isLoading = false;
       },
       (error) => {
         console.error('Interbank transfer error:', error);
-        this.isLoading = false;
         this.transferComplete = true;
         this.transferSuccess = false;
         this.transferErrorMessage =
-          error?.error?.defaultUserMessage || error?.message || 'An unexpected error occurred.';
+          error?.error?.defaultUserMessage ||
+          error?.message ||
+          this.translateService.instant('errors.generic.unexpectedRetry');
         this.transferStepper.next();
+        this.isLoading = false;
       }
     );
   }

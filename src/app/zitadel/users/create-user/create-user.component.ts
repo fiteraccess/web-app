@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { Component, OnInit, TemplateRef, ElementRef, ViewChild, AfterViewInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  inject
+} from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -43,7 +52,8 @@ import { ZITADEL_LANGUAGES } from 'app/zitadel/constants/languages';
   standalone: true,
   imports: [
     ...STANDALONE_SHARED_IMPORTS
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateUserComponent implements OnInit, AfterViewInit {
   private formBuilder = inject(UntypedFormBuilder);
@@ -352,7 +362,7 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
         this.configurationWizardService.showUsersForm = true;
         this.router.routeReuseStrategy.shouldReuseRoute = () => false;
         this.router.onSameUrlNavigation = 'reload';
-        this.router.navigate(['/organization/users/create']);
+        this.router.navigate(['/appusers/create']);
       } else if (response.step === 3) {
         this.configurationWizardService.showUsersForm = false;
         this.configurationWizardService.showMakerCheckerTable = true;

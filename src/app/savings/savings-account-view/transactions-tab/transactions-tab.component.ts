@@ -7,9 +7,18 @@
  */
 
 /** Angular Imports */
-import { Component, Injectable, OnInit, ViewChild, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  Injectable,
+  OnInit,
+  ViewChild,
+  inject
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { UntypedFormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, UntypedFormControl } from '@angular/forms';
 import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
 import { CurrencyPipe, NgClass } from '@angular/common';
@@ -45,8 +54,14 @@ import { MatIcon } from '@angular/material/icon';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
+import { AccountTransfersService } from 'app/account-transfers/account-transfers.service';
+import { TranslateService } from '@ngx-translate/core';
+import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.component';
+import { ledgerCorrectionsInFineract } from 'app/core/feature-gate/ledger-corrections';
+
 import { EMPTY, Subject, merge } from 'rxjs';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
 
 /** Fineract's SavingsAccountTransactionType.ACCRUAL. */
 const ACCRUAL_TRANSACTION_TYPE_ID = 10;
@@ -100,16 +115,24 @@ export class CursorPaginatorIntl extends MatPaginatorIntl {
     MatRow,
     MatPaginator,
     DateFormatPipe,
-    CurrencyPipe
-  ]
+    CurrencyPipe,
+    PageLoaderComponent
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TransactionsTabComponent implements OnInit {
+  /** Fineract-side corrections Synapse refuses stay hidden. */
+  readonly ledgerCorrectionsInFineract = ledgerCorrectionsInFineract();
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private savingsService = inject(SavingsService);
   private settingsService = inject(SettingsService);
   private dialog = inject(MatDialog);
   private dateUtils = inject(Dates);
+  private accountTransfersService = inject(AccountTransfersService);
+  private translateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Savings Account Status */
   status: any;
@@ -145,6 +168,7 @@ export class TransactionsTabComponent implements OnInit {
   @ViewChild(MatPaginator) paginator?: MatPaginator;
 
   accountId: string;
+  isLoading = false;
 
   /**
    * The server pages by cursor and never counts the account's history, so only pages already visited can be
@@ -159,10 +183,12 @@ export class TransactionsTabComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor() {
-    this.route.parent.parent.data.subscribe((data: { savingsAccountData: any }) => {
-      this.status = data.savingsAccountData.status.value;
-      this.currency = data.savingsAccountData.currency || null;
-    });
+    this.route.parent.parent.data
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data: { savingsAccountData: any }) => {
+        this.status = data.savingsAccountData.status.value;
+        this.currency = data.savingsAccountData.currency || null;
+      });
     this.accountId = this.route.parent.parent.snapshot.params['savingAccountId'];
 
     // switchMap drops the response of a page the user has already moved on from.
@@ -180,6 +206,7 @@ export class TransactionsTabComponent implements OnInit {
               this.loading = false;
               this.loadFailed = true;
               this.showLoadedPage();
+              this.cdr.markForCheck();
               return EMPTY;
             })
           )
@@ -197,6 +224,7 @@ export class TransactionsTabComponent implements OnInit {
           this.cursors.push(page.nextCursor);
         }
         this.loading = false;
+        this.cdr.markForCheck();
       });
 
     merge(
@@ -341,7 +369,7 @@ export class TransactionsTabComponent implements OnInit {
   undoTransaction(transactionData: SavingsAccountTransaction): void {
     const undoTransactionAccountDialogRef = this.dialog.open(UndoTransactionDialogComponent);
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+      if (response?.confirm) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const data = {
@@ -350,10 +378,60 @@ export class TransactionsTabComponent implements OnInit {
           dateFormat,
           locale
         };
+        this.isLoading = true;
+        this.cdr.markForCheck();
         this.savingsService
           .executeSavingsAccountTransactionsCommand(this.accountId, 'undo', data, transactionData.id)
-          .subscribe(() => {
-            this.reload();
+          .pipe(
+            takeUntilDestroyed(this.destroyRef),
+            finalize(() => {
+              this.isLoading = false;
+              this.cdr.markForCheck();
+            })
+          )
+          .subscribe({
+            next: () => {
+              this.reload();
+            },
+            error: () => {
+              // ErrorHandlerInterceptor already alerts the user about the failed
+              // request. Handle the rejection here so it does not become an unhandled
+              // RxJS error; the finalize operator resets the loading state so retry is possible.
+            }
+          });
+      }
+    });
+  }
+
+  undoTransfer(transactionData: SavingsAccountTransaction): void {
+    const undoAccountTransferDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        heading: this.translateService.instant('labels.heading.undo_account_transfer'),
+        dialogContext: this.translateService.instant('labels.dialogContext.undo_account_transfer')
+      }
+    });
+    undoAccountTransferDialogRef.afterClosed().subscribe((response: any) => {
+      if (response?.confirm) {
+        this.isLoading = true;
+        this.cdr.markForCheck();
+        this.accountTransfersService
+          .undoAccountTransfer(transactionData.transfer.id)
+          .pipe(
+            takeUntilDestroyed(this.destroyRef),
+            finalize(() => {
+              this.isLoading = false;
+              this.cdr.markForCheck();
+            })
+          )
+          .subscribe({
+            next: () => {
+              this.reload();
+            },
+            error: () => {
+              // ErrorHandlerInterceptor already alerts the user about the failed
+              // request. Handle the rejection here so it does not become an unhandled
+              // RxJS error; the finalize operator resets the loading state so retry is possible.
+            }
           });
       }
     });

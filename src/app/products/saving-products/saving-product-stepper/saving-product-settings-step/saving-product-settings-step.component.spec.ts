@@ -53,7 +53,8 @@ describe('SavingProductSettingsStepComponent product category', () => {
     await render({ productCategoryOptions: [
         { id: 'GOAL' },
         { id: 'AUTOSAVE' },
-        { id: 'DIGITAL' }] });
+        { id: 'DIGITAL' }
+      ] });
 
     expect(component.savingProductSettings.productCategory).toBeNull();
     expect(component.productCategoryOptions).toEqual([

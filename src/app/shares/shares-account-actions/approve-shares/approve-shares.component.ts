@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { Component, OnInit, ViewChild, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild, Input, inject } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
@@ -64,7 +64,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatPaginator,
     StatusLookupPipe,
     DateFormatPipe
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ApproveSharesComponent implements OnInit {
   private sharesService = inject(SharesService);
@@ -138,7 +139,7 @@ export class ApproveSharesComponent implements OnInit {
       data: { shareId: id }
     });
     approveSharesDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.approve) {
+      if (response?.approve) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const data = {

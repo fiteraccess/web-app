@@ -7,8 +7,17 @@
  */
 
 import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
-import { UntypedFormControl, Validators, ReactiveFormsModule } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+  inject
+} from '@angular/core';
+import { UntypedFormControl, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import {
   MatTable,
@@ -35,6 +44,7 @@ import {
 } from '../payment-allocation-model';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 
 @Component({
   selector: 'mifosx-advance-payment-allocation-tab',
@@ -55,12 +65,14 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatRowDef,
     MatRow,
     CdkDrag
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdvancePaymentAllocationTabComponent implements OnInit {
   private dialog = inject(MatDialog);
   private advancedPaymentStrategy = inject(AdvancedPaymentStrategy);
   private translateService = inject(TranslateService);
+  protected loanProductService = inject(LoanProductService);
 
   @Input() advancedPaymentAllocation: AdvancedPaymentAllocation;
   @Input() advancedCreditAllocation: AdvancedCreditAllocation;
@@ -80,11 +92,14 @@ export class AdvancePaymentAllocationTabComponent implements OnInit {
 
   futureInstallmentAllocationRule = new UntypedFormControl('', Validators.required);
 
+  creditAllocationStrategy = new UntypedFormControl('', Validators.required);
+
   @ViewChild('table') table: MatTable<any>;
 
   ngOnInit(): void {
     if (this.advancedCreditAllocation) {
       this.creditAllocationsData = this.advancedCreditAllocation?.creditAllocationOrder;
+      this.creditAllocationStrategy.patchValue(this.advancedCreditAllocation.creditAllocationStrategy);
     }
 
     if (this.advancedPaymentAllocation) {
@@ -124,6 +139,20 @@ export class AdvancePaymentAllocationTabComponent implements OnInit {
       this.table.renderRows();
       this.allocationChanged.emit(true);
     }
+  }
+
+  creditAllocationStrategyChanged(value: string): void {
+    this.advancedCreditAllocation.creditAllocationStrategy = value;
+    this.allocationChanged.emit(true);
+  }
+
+  /** The strategy selector is only offered when the backend publishes the strategy options. */
+  hasCreditAllocationStrategyOptions(): boolean {
+    return this.advancedCreditAllocation?.creditAllocationStrategyOptions?.length > 0;
+  }
+
+  isPrincipalOnly(): boolean {
+    return this.advancedPaymentStrategy.isPrincipalOnly(this.advancedCreditAllocation);
   }
 
   isDefault(): boolean {

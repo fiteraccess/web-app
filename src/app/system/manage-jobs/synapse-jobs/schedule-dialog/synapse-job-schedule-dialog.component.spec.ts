@@ -36,7 +36,8 @@ describe('Synapse job schedule dialog', () => {
       providers: [
         provideNoopAnimations(),
         { provide: MAT_DIALOG_DATA, useValue: { job, limits: LIMITS, now: NOW } },
-        { provide: MatDialogRef, useValue: { close } }]
+        { provide: MatDialogRef, useValue: { close } }
+      ]
     });
     TestBed.inject(FaIconLibrary).addIconPacks(fas);
     const translate = TestBed.inject(TranslateService);

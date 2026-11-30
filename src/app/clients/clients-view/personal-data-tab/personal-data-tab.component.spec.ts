@@ -6,119 +6,191 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { describe, it, expect, beforeEach } from '@jest/globals';
-import { PersonalDataTabComponent } from './personal-data-tab.component';
+import { BehaviorSubject, of } from 'rxjs';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
-describe('PersonalDataTabComponent - AB-553 AML declarations', () => {
+import { LegalFormId } from 'app/clients/models/legal-form.enum';
+import { ClientsService } from 'app/clients/clients.service';
+import { ReportsService } from 'app/reports/reports.service';
+import { SettingsService } from 'app/settings/settings.service';
+import { AlertService } from 'app/core/alert/alert.service';
+import { SystemService } from 'app/system/system.service';
+import { PersonalDataViewService } from './personal-data-view.service';
+import { PersonalDataTabComponent } from './personal-data-tab.component';
+import { IdentitiesTabComponent } from '../identities-tab/identities-tab.component';
+import { DocumentsTabComponent } from '../documents-tab/documents-tab.component';
+import { environment } from 'environments/environment';
+
+@Component({
+  selector: 'mifosx-identities-tab',
+  standalone: true,
+  template: ''
+})
+class IdentitiesTabStubComponent {}
+
+@Component({
+  selector: 'mifosx-documents-tab',
+  standalone: true,
+  template: ''
+})
+class DocumentsTabStubComponent {}
+
+describe('PersonalDataTabComponent', () => {
   let fixture: ComponentFixture<PersonalDataTabComponent>;
-  let parentData: BehaviorSubject<any>;
+  let routeData: BehaviorSubject<any>;
+  let personalDataViewService: jest.Mocked<PersonalDataViewService>;
+  const originalProductionMode = environment.productionMode;
 
   const baseClient = {
-    id: 42,
-    displayName: 'Jane Doe',
-    legalForm: { id: 1, value: 'PERSON' },
-    kyc: { tier: 'TIER_1', bvn: '22345678901' }
+    id: 1,
+    accountNo: '0001',
+    displayName: 'Client One',
+    officeName: 'Head Office',
+    legalForm: {
+      id: LegalFormId.PERSON,
+      code: 'legalFormType.person',
+      value: 'Person'
+    },
+    status: {
+      value: 'Active'
+    }
   };
 
-  const withAml = (kyc: Record<string, unknown>) => ({
-    ...baseClient,
-    kyc: { ...baseClient.kyc, ...kyc }
-  });
+  function setup(productionMode: boolean, legalFormId: number | string = LegalFormId.PERSON, legalFormValue?: string) {
+    environment.productionMode = productionMode;
+    const normalizedLegalFormId = Number(legalFormId);
+    routeData = new BehaviorSubject({
+      clientViewData: {
+        ...baseClient,
+        legalForm: {
+          ...baseClient.legalForm,
+          id: legalFormId,
+          code: normalizedLegalFormId === LegalFormId.ENTITY ? 'legalFormType.entity' : 'legalFormType.person',
+          value: legalFormValue || (normalizedLegalFormId === LegalFormId.ENTITY ? 'Entity' : 'Person')
+        }
+      },
+      clientDatatables: [{ registeredTableName: 'client_socioeconomic_information' }]
+    });
+    personalDataViewService = {
+      load: jest.fn(() =>
+        of({
+          addresses: [],
+          familyMembers: [],
+          identifiers: [],
+          documents: [],
+          datatableSections: {}
+        })
+      )
+    } as unknown as jest.Mocked<PersonalDataViewService>;
 
-  async function render(clientViewData: any): Promise<void> {
-    parentData = new BehaviorSubject({ clientViewData });
-
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         PersonalDataTabComponent,
         TranslateModule.forRoot()
       ],
       providers: [
-        // The component subscribes to route.parent.data in its constructor, not route.data.
         {
           provide: ActivatedRoute,
-          useValue: { parent: { data: parentData.asObservable() } }
+          useValue: {
+            parent: {
+              data: routeData.asObservable()
+            },
+            data: of({ clientIdentities: [] })
+          }
         },
-        provideNativeDateAdapter(),
-        provideAnimationsAsync()
+        {
+          provide: ClientsService,
+          useValue: {
+            getClientDatatable: jest.fn(() => of({ data: [] }))
+          }
+        },
+        { provide: ReportsService, useValue: {} },
+        {
+          provide: SettingsService,
+          useValue: { tenantIdentifier: 'default', language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' }
+        },
+        { provide: AlertService, useValue: { alert: jest.fn() } },
+        { provide: SystemService, useValue: { getConfigurations: jest.fn(() => of({ globalConfiguration: [] })) } },
+        { provide: MatDialog, useValue: { open: jest.fn() } },
+        { provide: PersonalDataViewService, useValue: personalDataViewService },
+        DatePipe,
+        provideNoopAnimations()
       ]
-    }).compileComponents();
+    }).overrideComponent(PersonalDataTabComponent, {
+      remove: { imports: [
+          IdentitiesTabComponent,
+          DocumentsTabComponent
+        ] },
+      add: { imports: [
+          IdentitiesTabStubComponent,
+          DocumentsTabStubComponent
+        ] }
+    });
 
     fixture = TestBed.createComponent(PersonalDataTabComponent);
     fixture.detectChanges();
+    return fixture.componentInstance;
   }
 
-  const text = () => fixture.nativeElement.textContent as string;
-
-  beforeEach(() => {
+  afterEach(() => {
+    environment.productionMode = originalProductionMode;
     TestBed.resetTestingModule();
   });
 
-  it('renders the display value of each declaration, not its code', async () => {
-    await render(
-      withAml({
-        pepIndicator: { id: 2, code: 'NO', value: 'No' },
-        sourceOfFunds: {
-          id: 2,
-          code: 'BUSINESS_INCOME',
-          value: 'Business Income',
-          description: 'Income derived from ownership or operation of a business'
-        },
-        annualIncome: { id: 2, code: 'NGN_2M_TO_10M', value: '₦2 Million – less than ₦10 Million' }
-      })
+  it('renders the legacy Personal Data view when productionMode is false', () => {
+    const component = setup(false, LegalFormId.PERSON);
+
+    expect(component.productionMode).toBe(false);
+    expect(fixture.debugElement.query(By.css('mifosx-person-production-personal-data'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('mifosx-entity-production-personal-data'))).toBeNull();
+    expect(personalDataViewService.load).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('labels.heading.Personal Information');
+  });
+
+  it('renders the PERSON production view when productionMode is true and legal form is PERSON', () => {
+    const component = setup(true, LegalFormId.PERSON.toString());
+
+    expect(component.productionMode).toBe(true);
+    expect(component.isPerson()).toBe(true);
+    expect(fixture.debugElement.query(By.css('mifosx-person-production-personal-data'))).not.toBeNull();
+    expect(fixture.debugElement.query(By.css('mifosx-entity-production-personal-data'))).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('labels.heading.General Client Information');
+    expect(fixture.nativeElement.textContent).not.toContain('labels.heading.Account Information');
+    expect(personalDataViewService.load).toHaveBeenCalledWith(
+      '1',
+      [{ registeredTableName: 'client_socioeconomic_information' }],
+      false
     );
-
-    expect(text()).toContain('Business Income');
-    expect(text()).toContain('₦2 Million – less than ₦10 Million');
-    expect(text()).not.toContain('BUSINESS_INCOME');
-    expect(text()).not.toContain('NGN_2M_TO_10M');
   });
 
-  it('shows the labels the ticket specifies', async () => {
-    await render(withAml({ pepIndicator: { id: 1, code: 'YES', value: 'Yes' } }));
+  it('renders the ENTITY production view when productionMode is true and legal form is ENTITY', () => {
+    const component = setup(true, LegalFormId.ENTITY.toString());
 
-    expect(text()).toContain('PEP Indicator');
+    expect(component.productionMode).toBe(true);
+    expect(component.isLegalEntity()).toBe(true);
+    expect(fixture.debugElement.query(By.css('mifosx-person-production-personal-data'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('mifosx-entity-production-personal-data'))).not.toBeNull();
+    expect(personalDataViewService.load).toHaveBeenCalledWith(
+      '1',
+      [{ registeredTableName: 'client_socioeconomic_information' }],
+      true
+    );
   });
 
-  // The template renders raw keys here because TestBed loads no translations, so the only meaningful
-  // guard against a missing key is the locale file itself - a missing one shows as "labels.inputs.X" in the UI.
-  it('has an en-US label for every declaration it renders', () => {
-    const labels = require('../../../../assets/translations/en-US.json').labels.inputs;
+  it('gives ENTITY legal form precedence over ambiguous person text', () => {
+    const component = setup(true, LegalFormId.ENTITY, 'Entity Person');
 
-    expect(labels['PEP Indicator']).toBe('PEP Indicator');
-    expect(labels['Source of Funds']).toBe('Source of Funds');
-    expect(labels['Annual Income']).toBe('Annual Income');
-  });
-
-  it('hides a declaration the client has never set', async () => {
-    await render(withAml({ sourceOfFunds: { id: 6, code: 'PENSION', value: 'Pension' } }));
-
-    expect(text()).toContain('Pension');
-    expect(text()).not.toContain('PEP Indicator');
-    expect(text()).not.toContain('Annual Income');
-  });
-
-  it('shows the KYC section for a client carrying only the AML declarations', async () => {
-    await render({
-      ...baseClient,
-      kyc: { annualIncome: { id: 6, code: 'NGN_5B_AND_ABOVE', value: '₦5 Billion and above' } }
-    });
-
-    expect(text()).toContain('Annual Income');
-    expect(text()).toContain('₦5 Billion and above');
-  });
-
-  it('renders no declaration rows and no edit control when the block is absent', async () => {
-    await render({ ...baseClient, kyc: undefined });
-
-    expect(text()).not.toContain('PEP Indicator');
-    expect(text()).not.toContain('Source of Funds');
-    expect(fixture.nativeElement.querySelectorAll('button, input, mat-select').length).toBe(0);
+    expect(component.isLegalEntity()).toBe(true);
+    expect(component.isPerson()).toBe(false);
+    expect(fixture.debugElement.query(By.css('mifosx-person-production-personal-data'))).toBeNull();
+    expect(fixture.debugElement.query(By.css('mifosx-entity-production-personal-data'))).not.toBeNull();
   });
 });

@@ -8,6 +8,7 @@
 
 <div class="container transaction-buttons m-b-20 align-end-center gap-2percent" align="end">
   @if (
+    ledgerCorrectionsInFineract &&
     !(
       transactionData.interestedPostedAsOn === false &&
       (transactionData.transactionType.id === 17 || transactionData.transactionType.id === 3)
@@ -40,7 +41,7 @@
       </button>
     </span>
   }
-  @if (allowUndo()) {
+  @if (ledgerCorrectionsInFineract && allowUndo()) {
     <span>
       <button
         mat-raised-button

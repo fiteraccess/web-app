@@ -6,21 +6,16 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Component, OnInit, inject } from '@angular/core';
-import {
-  UntypedFormBuilder,
-  UntypedFormControl,
-  UntypedFormGroup,
-  Validators,
-  ReactiveFormsModule
-} from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { LoansService } from 'app/loans/loans.service';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
 import { OrganizationService } from 'app/organization/organization.service';
-import { SettingsService } from 'app/settings/settings.service';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
+import { InputAmountComponent } from 'app/shared/input-amount/input-amount.component';
 
 @Component({
   selector: 'mifosx-adjust-loan-charge',
@@ -29,16 +24,16 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatSlideToggle,
-    CdkTextareaAutosize
-  ]
+    CdkTextareaAutosize,
+    InputAmountComponent
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AdjustLoanChargeComponent implements OnInit {
+export class AdjustLoanChargeComponent extends LoanAccountActionsBaseComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private formBuilder = inject(UntypedFormBuilder);
-  private loanService = inject(LoansService);
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private settingsService = inject(SettingsService);
   private organizationService = inject(OrganizationService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Loan Id */
   loanId: string;
@@ -57,21 +52,21 @@ export class AdjustLoanChargeComponent implements OnInit {
   maxDate = new Date();
   /** Repayment Loan Form */
   adjustLoanChargeForm: UntypedFormGroup;
+  /** Whether the adjustment request is in flight. */
+  isSubmitting = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder.
-   * @param {LoansService} loanService Loan Service.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router for navigation.
-   * @param {SettingsService} settingsService Settings Service
    */
   constructor() {
-    this.loanId = this.route.snapshot.params['loanId'];
+    super();
     this.chargeId = this.route.snapshot.params['id'];
-    this.route.data.subscribe((data: { loansAccountCharge: any; loanDetailsData: any }) => {
-      this.chargeData = data.loansAccountCharge;
-      this.loanDetailsData = data.loanDetailsData;
-    });
+    this.route.data
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data: { loansAccountCharge: any; loanDetailsData: any }) => {
+        this.chargeData = data.loansAccountCharge;
+        this.loanDetailsData = data.loanDetailsData;
+      });
   }
 
   /**
@@ -127,6 +122,12 @@ export class AdjustLoanChargeComponent implements OnInit {
 
   /** Submits the repayment form */
   submit() {
+    if (this.adjustLoanChargeForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const adjustLoanChargeFormData = this.adjustLoanChargeForm.value;
     const locale = this.settingsService.language.code;
     const data = {
@@ -135,9 +136,33 @@ export class AdjustLoanChargeComponent implements OnInit {
     };
     const command = 'adjustment';
     this.loanService
-      .executeLoansAccountChargesCommand(this.loanId, command, data, this.chargeId)
-      .subscribe((response: any) => {
-        this.router.navigate(['../..'], { relativeTo: this.route });
+      .executeLoansAccountChargesCommand(
+        this.loanProductService.loanAccountPath,
+        this.loanId,
+        command,
+        data,
+        this.chargeId
+      )
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.gotoLoanChargesView();
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Handle the
+          // rejection here so it does not become an unhandled RxJS error; finalize resets the
+          // submitting state so the user can retry.
+        }
       });
+  }
+
+  gotoLoanChargesView(): void {
+    this.gotoLoanView('charges');
   }
 }

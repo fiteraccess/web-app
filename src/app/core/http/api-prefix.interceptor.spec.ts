@@ -33,7 +33,8 @@ describe('ApiPrefixInterceptor', () => {
     TestBed.configureTestingModule({
       providers: [
         ApiPrefixInterceptor,
-        { provide: SettingsService, useValue: mockSettingsService }]
+        { provide: SettingsService, useValue: mockSettingsService }
+      ]
     });
     interceptor = TestBed.inject(ApiPrefixInterceptor);
   });

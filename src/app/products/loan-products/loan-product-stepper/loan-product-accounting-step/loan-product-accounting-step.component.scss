@@ -28,6 +28,10 @@ mat-divider {
   margin: 1em 0 2em;
 }
 
+.accounting-fields {
+  gap: var(--lp-space-8, 0.5rem) 2%;
+}
+
 .margin-t {
   margin-top: 1em;
 }

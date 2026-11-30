@@ -7,7 +7,15 @@
  */
 
 /** Angular Imports */
-import { AfterViewInit, Component, ElementRef, TemplateRef, ViewChild, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  AfterViewInit,
+  Component,
+  ElementRef,
+  TemplateRef,
+  ViewChild,
+  inject
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
@@ -35,7 +43,8 @@ import { canReadNipSwitches } from './nip-switches/nip-switch-permissions';
     MatIcon,
     FaIconComponent,
     MatLine
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AccountingComponent implements AfterViewInit {
   private router = inject(Router);
@@ -136,7 +145,7 @@ export class AccountingComponent implements AfterViewInit {
   previousStepChartofAccounts() {
     this.configurationWizardService.showChartofAccounts = false;
     this.configurationWizardService.showSchedulerJobsList = true;
-    this.router.navigate(['/system/scheduler-jobs']);
+    this.router.navigate(['/system/manage-jobs']);
   }
 
   /**

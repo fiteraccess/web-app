@@ -16,9 +16,11 @@ import { TierPolicy, TierTxLimit, TierBalanceCap } from './tier-policy.model';
 const MOCK_POLICY: TierPolicy = {
   tier: 'TIER_1',
   txLimits: [
-    { tier: 'TIER_1', paymentTypeId: 1, currencyCode: 'NGN', perTxCap: 50000, dailySpendCap: 200000 }],
+    { tier: 'TIER_1', paymentTypeId: 1, currencyCode: 'NGN', perTxCap: 50000, dailySpendCap: 200000 }
+  ],
   balanceCaps: [
-    { tier: 'TIER_1', currencyCode: 'NGN', balanceCap: 500000 }]
+    { tier: 'TIER_1', currencyCode: 'NGN', balanceCap: 500000 }
+  ]
 };
 
 const MOCK_TX_LIMIT: TierTxLimit = {

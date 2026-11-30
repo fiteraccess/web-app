@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 import { MatTabChangeEvent, MatTabGroup, MatTab, MatTabContent } from '@angular/material/tabs';
 import { ActivatedRoute } from '@angular/router';
 import { SystemService } from '../system.service';
@@ -36,13 +36,15 @@ const SYNAPSE_TAB_INDEX = 3;
     WorkflowJobsComponent,
     CobWorkflowComponent,
     SynapseJobsComponent
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ManageJobsComponent {
   private systemService = inject(SystemService);
   private translateService = inject(TranslateService);
   private route = inject(ActivatedRoute);
   private authenticationService = inject(AuthenticationService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Synapse Jobs tab shown only to users who may read Synapse jobs. */
   readonly canReadSynapseJobs = canReadSynapseJobs(this.authenticationService.getCredentials()?.permissions ?? []);
@@ -58,6 +60,8 @@ export class ManageJobsComponent {
     if (event.index === COB_TAB_INDEX) {
       this.systemService.getCOBCatchUpStatus().subscribe((response: any) => {
         this.isCatchUpRunning = response.isCatchUpRunning;
+        // OnPush: the status arrives outside a template event.
+        this.cdr.markForCheck();
       });
     }
   }

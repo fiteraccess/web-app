@@ -87,12 +87,17 @@
                 <ng-container *mifosxHasPermission="'CREATE_ACCOUNTTRANSFER'">
                   <button
                     mat-raised-button
+                    type="button"
                     color="primary"
-                    [disabled]="beneficiaryForm.get('phoneNumber')?.value?.length !== 10"
+                    [disabled]="isLoading || beneficiaryForm.get('phoneNumber')?.value?.length !== 10"
                     (click)="searchAccountByNumber()"
                     class="primary-button"
                   >
-                    {{ 'labels.buttons.Search' | translate }}
+                    @if (isLoading) {
+                      <mat-spinner diameter="20"></mat-spinner>
+                    } @else {
+                      {{ 'labels.buttons.Search' | translate }}
+                    }
                   </button>
                 </ng-container>
               </div>
@@ -228,11 +233,8 @@
       <ng-template matStepLabel>{{ 'labels.heading.Transfer Details' | translate }}</ng-template>
 
       @if (isLoading) {
-        <div class="loader-wrapper">
-          <div class="bottom triangle"></div>
-          <div class="top triangle"></div>
-          <div class="left triangle"></div>
-          <div class="right triangle"></div>
+        <div class="spinner-center">
+          <mat-spinner diameter="60"></mat-spinner>
         </div>
       }
 
@@ -327,6 +329,24 @@
                 </mat-error>
               }
             </mat-form-field>
+            @if (!interbank) {
+              <mat-form-field class="form-field">
+                <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
+                <mat-select required formControlName="paymentTypeId">
+                  @for (paymentType of paymentTypeOptions; track paymentType.id) {
+                    <mat-option [value]="paymentType.id">
+                      {{ paymentType.name }}
+                    </mat-option>
+                  }
+                </mat-select>
+                @if (transferDetailsForm.controls['paymentTypeId'].hasError('required')) {
+                  <mat-error>
+                    {{ 'labels.inputs.Payment Type' | translate }} {{ 'labels.commons.is' | translate }}
+                    <strong>{{ 'labels.commons.required' | translate }}</strong>
+                  </mat-error>
+                }
+              </mat-form-field>
+            }
             <mat-form-field class="form-field description-field">
               <mat-label>{{ 'labels.inputs.Description' | translate }}</mat-label>
               <textarea
@@ -354,7 +374,12 @@
             {{ 'labels.buttons.Previous' | translate }}
           </button>
           <ng-container *mifosxHasPermission="'CREATE_ACCOUNTTRANSFER'">
-            <button mat-raised-button color="primary" [disabled]="!transferDetailsForm.valid" (click)="submit()">
+            <button
+              mat-raised-button
+              color="primary"
+              [disabled]="isLoading || !transferDetailsForm.valid"
+              (click)="submit()"
+            >
               {{ 'labels.buttons.Submit' | translate }}
             </button>
           </ng-container>
@@ -370,11 +395,8 @@
       <ng-template matStepLabel>{{ 'labels.heading.Transfer Status' | translate }}</ng-template>
 
       @if (isLoading) {
-        <div class="loader-wrapper">
-          <div class="bottom triangle"></div>
-          <div class="top triangle"></div>
-          <div class="left triangle"></div>
-          <div class="right triangle"></div>
+        <div class="spinner-center">
+          <mat-spinner diameter="60"></mat-spinner>
         </div>
       }
 
@@ -441,6 +463,12 @@
                   {{ transferDetailsForm.get('transferAmount')?.value }} {{ accountTransferTemplateData.currency.code }}
                 </div>
               </div>
+              @if (getSelectedPaymentTypeName()) {
+                <div class="info-row">
+                  <div class="info-label">{{ 'labels.inputs.Payment Type' | translate }}</div>
+                  <div class="info-value">{{ getSelectedPaymentTypeName() }}</div>
+                </div>
+              }
               <div class="info-row">
                 <div class="info-label">{{ 'labels.inputs.Transaction Date' | translate }}</div>
                 <div class="info-value">{{ transferDetailsForm.get('transferDate')?.value | date }}</div>

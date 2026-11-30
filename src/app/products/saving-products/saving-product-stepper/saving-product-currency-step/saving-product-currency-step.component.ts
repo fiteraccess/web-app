@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Component, OnInit, Input, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, Input, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -26,7 +26,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     FaIconComponent,
     MatStepperNext,
     MatCheckbox
-  ]
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SavingProductCurrencyStepComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
@@ -44,22 +45,23 @@ export class SavingProductCurrencyStepComponent implements OnInit {
 
   ngOnInit() {
     this.currencyData = this.savingProductsTemplate.currencyOptions;
+    const currency = this.savingProductsTemplate?.currency;
+    const isEditing = this.savingProductsTemplate?.id !== undefined && this.savingProductsTemplate?.id !== null;
+    const digitsAfterDecimal = isEditing
+      ? (currency?.decimalPlaces ?? '')
+      : (this.savingProductsTemplate?.digitsAfterDecimal ?? '');
+    const inMultiplesOf = isEditing
+      ? (currency?.inMultiplesOf ?? '')
+      : (this.savingProductsTemplate?.inMultiplesOf ?? '');
 
-    // On the create template Fineract returns defaults at the top level (digitsAfterDecimal, inMultiplesOf).
-    // On the edit template (existing product) those values live nested inside `currency` as
-    // `decimalPlaces` / `inMultiplesOf`. Prefer top-level (create defaults) then fall back to the nested
-    // form so the edit view populates correctly.
-    const currency = this.savingProductsTemplate.currency || {};
-    const decimalPlaces = this.savingProductsTemplate.digitsAfterDecimal ?? currency.decimalPlaces ?? '';
-    const inMultiplesOf = this.savingProductsTemplate.inMultiplesOf ?? currency.inMultiplesOf ?? '';
-    // Fineract stores "no multiples" as 0, so only a positive value means multiples are set
+    // Access: Fineract stores "no multiples" as 0, so only a positive value means multiples are set
     const hasMultiples = Number(inMultiplesOf) > 0;
 
     this.savingProductCurrencyForm.patchValue({
-      currencyCode: currency.code || this.currencyData[0].code,
-      digitsAfterDecimal: decimalPlaces,
+      currencyCode: currency?.code || this.currencyData?.[0]?.code || '',
+      digitsAfterDecimal,
       setMultiples: hasMultiples,
-      inMultiplesOf: hasMultiples ? inMultiplesOf : ''
+      inMultiplesOf
     });
 
     this.setupConditionalValidation();

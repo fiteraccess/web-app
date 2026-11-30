@@ -14,6 +14,7 @@
           <img
             mat-card-md-image
             class="profile-image"
+            [alt]="complianceHideClientData ? maskName(clientViewData.displayName) : clientViewData.displayName"
             [src]="clientImage ? clientImage : 'assets/images/user_placeholder.png'"
           />
         </div>
@@ -54,7 +55,7 @@
         <mat-card-title class="make-flex content">
           <h3 class="flex-95">
             <i
-              class="fa fa-stop"
+              class="fa fa-stop m-r-10"
               [ngClass]="clientViewData.status.code | statusLookup"
               matTooltip="{{ 'labels.status.' + clientViewData.status.value | translate }}"
             ></i>
@@ -208,7 +209,17 @@
         </button>
 
         @if (isActive()) {
-          <button mat-menu-item [matMenuTriggerFor]="accountApplications">
+          <button
+            mat-menu-item
+            [matMenuTriggerFor]="accountApplications"
+            *mifosxHasPermission="[
+              'CREATE_LOAN',
+              'CREATE_SAVINGSACCOUNT',
+              'CREATE_SHAREACCOUNT',
+              'CREATE_RECURRINGDEPOSITACCOUNT',
+              'CREATE_FIXEDDEPOSITACCOUNT'
+            ]"
+          >
             <mat-icon matListIcon>
               <fa-icon icon="money-bill-alt" size="sm"></fa-icon>
             </mat-icon>
@@ -277,7 +288,9 @@
       </mat-menu>
 
       <mat-menu #Actions="matMenu">
-        <button mat-menu-item (click)="doAction('Close')">{{ 'labels.buttons.Close' | translate }}</button>
+        @if (clientViewData.status.value !== 'Closed') {
+          <button mat-menu-item (click)="doAction('Close')">{{ 'labels.buttons.Close' | translate }}</button>
+        }
         <button mat-menu-item (click)="doAction('Transfer Client')">
           {{ 'labels.buttons.Transfer Client' | translate }}
         </button>

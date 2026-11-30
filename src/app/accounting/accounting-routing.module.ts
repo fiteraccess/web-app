@@ -96,7 +96,7 @@ import { ExternalAssetConfigurationResolver } from './common-resolvers/external-
 export const ACCOUNTING_ROUTES: Routes = [
   Route.withShell([
     {
-      path: 'accounting',
+      path: '',
       data: { title: 'Accounting', breadcrumb: 'Accounting' },
       children: [
         {
