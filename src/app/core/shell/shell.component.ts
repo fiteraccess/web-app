@@ -10,7 +10,6 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import {
   AfterViewInit,
-  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   ComponentRef,
@@ -57,8 +56,7 @@ import { environment } from '../../../environments/environment';
     ContentComponent,
     FooterComponent,
     AsyncPipe
-  ],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  ]
 })
 export class ShellComponent implements OnInit, AfterViewInit {
   private breakpointObserver = inject(BreakpointObserver);
