@@ -45,6 +45,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Entity to Entity Mapping Component
@@ -308,7 +309,7 @@ export class EntityToEntityMappingComponent implements OnInit {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const addEntitytoEntityMappingDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const addEntitytoEntityMappingDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     addEntitytoEntityMappingDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         this.submitNew(response.data);
@@ -362,7 +363,7 @@ export class EntityToEntityMappingComponent implements OnInit {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editEntitytoEntityMappingDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editEntitytoEntityMappingDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editEntitytoEntityMappingDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         this.submitEdit(response.data);

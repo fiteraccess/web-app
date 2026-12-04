@@ -38,6 +38,7 @@ import {
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Fixed Deposit Account Charges Step
@@ -150,7 +151,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editChargeAmountDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editChargeAmountDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editChargeAmountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
@@ -192,7 +193,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editChargeDateDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editChargeDateDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editChargeDateDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         let newCharge: any;
@@ -233,7 +234,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editChargeFeeIntervalDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editChargeFeeIntervalDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editChargeFeeIntervalDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };

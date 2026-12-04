@@ -26,6 +26,7 @@ import {
   toUnits
 } from './cash-exchange.models';
 import { CashExchangeConfirmDialogComponent } from './cash-exchange-confirm-dialog.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 const quantityValidator = (control: AbstractControl) =>
   Number.isSafeInteger(control.value) && control.value >= 0 ? null : { quantity: true };
@@ -262,13 +263,12 @@ export class CashExchangeComponent implements OnInit {
             this.unlock();
             return;
           }
-          this.dialog
-            .open(CashExchangeConfirmDialogComponent, {
-              data: { tellerName: this.tellerName, preview },
-              width: '560px',
-              maxWidth: '95vw',
-              disableClose: true
-            })
+          openDialog(this.dialog, CashExchangeConfirmDialogComponent, {
+            data: { tellerName: this.tellerName, preview },
+            width: '560px',
+            maxWidth: '95vw',
+            disableClose: true
+          })
             .afterClosed()
             .pipe(take(1), takeUntilDestroyed(this.destroyRef))
             .subscribe((confirmed) => {

@@ -34,6 +34,7 @@ import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
 import { FindPipe } from '../../../../pipes/find.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** The three payload keys the "Terms vary based on loan cycle" feature writes to. */
 export type BorrowerCycleVariationKey =
@@ -268,7 +269,7 @@ export class LoanProductBorrowerCycleStepComponent implements OnInit {
   }
 
   add(section: VariationSection): void {
-    const dialogRef = this.dialog.open(FormDialogComponent, { data: this.dialogData(section) });
+    const dialogRef = openDialog(this.dialog, FormDialogComponent, { data: this.dialogData(section) });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         this.variations[section.key].push(response.data);
@@ -282,7 +283,7 @@ export class LoanProductBorrowerCycleStepComponent implements OnInit {
       ...this.dialogData(section, this.variations[section.key].at(index).value),
       layout: { addButtonText: 'Edit' }
     };
-    const dialogRef = this.dialog.open(FormDialogComponent, { data });
+    const dialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         this.variations[section.key].at(index).patchValue(response.data.value);

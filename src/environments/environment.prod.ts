@@ -189,6 +189,15 @@ export const environment = {
   /** CB-ILD feature flag — set cbIldEnabled=true in env to show CB-ILD tabs */
   cbIldEnabled: loadedEnv['cbIldEnabled'] === 'true' || loadedEnv['cbIldEnabled'] === true || false,
   pluginBaseUrl: loadedEnv['pluginBaseUrl'] || 'https://cbild.mifos.community',
+  /**
+   * CB-ILD Basic-auth credentials per role, each as `username:password`. Supplied at deploy time via
+   * the CB_ILD_*_CREDENTIALS env vars and never committed; a role without one sends no credentials.
+   */
+  cbIldRoleCredentials: {
+    KYC_OFFICER: loadedEnv['cbIldKycOfficerCredentials'],
+    CREDIT_ANALYST: loadedEnv['cbIldCreditAnalystCredentials'],
+    COMPLIANCE: loadedEnv['cbIldComplianceCredentials']
+  },
   OIDC: {
     // Support legacy FINERACT_PLUGIN_OIDC_* variable names for backward compatibility
     oidcServerEnabled:

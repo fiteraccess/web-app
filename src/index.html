@@ -60,12 +60,13 @@
           return;
         }
 
-        var currentPath = window.location.pathname;
-
-        // Only allow known OAuth callback paths
-        if (OAUTH_CALLBACK_PATHS.indexOf(currentPath) === -1) {
+        // Only allow known OAuth callback paths. The redirect below is built from the matching
+        // configured constant, never from the raw pathname.
+        var callbackIndex = OAUTH_CALLBACK_PATHS.indexOf(window.location.pathname);
+        if (callbackIndex === -1) {
           return;
         }
+        var callbackPath = OAUTH_CALLBACK_PATHS[callbackIndex];
 
         // ===== PERSIST & REDIRECT =====
         try {
@@ -74,11 +75,18 @@
           console.warn('OAuth interceptor: sessionStorage unavailable, appending query to hash');
         }
 
-        // Always redirect, even if storage fails
-        var redirectUrl = window.location.origin + '/#' + currentPath;
+        // Always redirect, even if storage fails. A root-relative URL stays on the current origin.
+        var redirectUrl = '/#' + callbackPath;
 
         if (!sessionStorage.getItem(STORAGE_KEY)) {
-          redirectUrl += window.location.search;
+          // Re-encode every parameter instead of copying the raw query string into the URL.
+          var query = [];
+          params.forEach(function (value, key) {
+            query.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+          });
+          if (query.length) {
+            redirectUrl += '?' + query.join('&');
+          }
         }
 
         window.location.replace(redirectUrl);

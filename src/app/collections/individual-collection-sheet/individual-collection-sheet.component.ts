@@ -57,6 +57,7 @@ import { Dates } from 'app/core/utils/dates';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { OrganizationService } from 'app/organization/organization.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Individual Collection Sheet
@@ -338,7 +339,7 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const showPaymentDetailsDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const showPaymentDetailsDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     showPaymentDetailsDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         if (type === 'loans') {

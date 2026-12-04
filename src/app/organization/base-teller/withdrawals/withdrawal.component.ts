@@ -32,6 +32,7 @@ import {
 import { withdrawalError } from './withdrawal-error';
 import { WithdrawalSummaryComponent } from './withdrawal-summary.component';
 import { WithdrawalContinueDialogComponent } from './withdrawal-continue-dialog.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({ selector: 'mifosx-withdrawals', imports: [
     ...STANDALONE_SHARED_IMPORTS,
@@ -496,8 +497,7 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
 
   continueWithCustomer() {
     if (this.busy || !this.completed || this.uncertain) return;
-    this.dialog
-      .open(WithdrawalContinueDialogComponent)
+    openDialog(this.dialog, WithdrawalContinueDialogComponent)
       .afterClosed()
       .pipe(takeUntil(this.destroyed))
       .subscribe((result) => {

@@ -42,6 +42,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FindPipe } from '../../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Group Attendance component.
@@ -155,7 +156,7 @@ export class GroupAttendanceComponent implements OnInit {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const memberAttendanceDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const memberAttendanceDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     memberAttendanceDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const updatedMemeber = { ...member, ...response.data.value };

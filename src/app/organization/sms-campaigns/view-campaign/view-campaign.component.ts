@@ -45,6 +45,7 @@ import { MatTabGroup, MatTab } from '@angular/material/tabs';
 import { MatList, MatListItem } from '@angular/material/list';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View SMS Campaign Component
@@ -194,7 +195,7 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const closeCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const closeCampaignDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     closeCampaignDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const locale = this.settingsService.language.code;
@@ -232,7 +233,7 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const activateCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const activateCampaignDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     activateCampaignDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const locale = this.settingsService.language.code;
@@ -270,7 +271,7 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const reactivateCampaignDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const reactivateCampaignDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     reactivateCampaignDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const locale = this.settingsService.language.code;

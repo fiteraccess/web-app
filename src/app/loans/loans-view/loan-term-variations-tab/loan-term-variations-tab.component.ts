@@ -36,6 +36,7 @@ import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-term-variations-tab',
@@ -260,7 +261,7 @@ export class LoanTermVariationsTabComponent extends LoanAccountTabBaseComponent 
       formfields: formfields,
       layout: { addButtonText: 'Submit' }
     };
-    const editDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const editDialogRef = openDialog(this.dialog, FormDialogComponent, { data, width: '50rem' });
     editDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         if (response.data.value.startDate <= response.data.value.endDate) {

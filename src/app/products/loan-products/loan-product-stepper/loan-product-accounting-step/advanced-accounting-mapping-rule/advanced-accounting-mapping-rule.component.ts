@@ -31,6 +31,7 @@ import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-
 import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
 import { GLAccount } from 'app/shared/models/general.model';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-advanced-accounting-mapping-rule',
@@ -105,7 +106,7 @@ export class AdvancedAccountingMappingRuleComponent implements OnInit {
     }
 
     const data = { ...this.getData('add', this.formType), pristine: false };
-    const dialogRef = this.dialog.open(FormDialogComponent, { data });
+    const dialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         if ([
@@ -190,7 +191,7 @@ export class AdvancedAccountingMappingRuleComponent implements OnInit {
 
   edit(record: AccountingMappingDTO, index: number) {
     const data = { ...this.getData('edit', this.formType, record), pristine: false, layout: { addButtonText: 'Edit' } };
-    const dialogRef = this.dialog.open(FormDialogComponent, { data });
+    const dialogRef = openDialog(this.dialog, FormDialogComponent, { data });
 
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {

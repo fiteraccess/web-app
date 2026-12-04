@@ -77,6 +77,7 @@ import {
   greaterThanZeroValidator,
   withinBoundsValidator
 } from 'app/shared/validators/working-capital-pricing.validator';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface DisbursementData {
   id?: number;
@@ -988,7 +989,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       layout: { addButtonText: 'Add' },
       formfields: formfields
     };
-    const disbursementDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const disbursementDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     disbursementDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const principal = response.data.value.principal * 1;

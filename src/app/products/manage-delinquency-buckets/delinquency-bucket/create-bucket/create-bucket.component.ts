@@ -35,6 +35,7 @@ import { FindPipe } from '../../../../pipes/find.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DelinquencyBucketBaseComponent } from '../../delinquency-base.component';
 import { EnumOptionData, StringEnumOptionData } from 'app/shared/models/option-data.model';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-create-bucket',
@@ -182,7 +183,7 @@ export class CreateBucketComponent extends DelinquencyBucketBaseComponent implem
       layout: { addButtonText: 'Add' },
       formfields: formfields
     };
-    const rangeDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const rangeDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     rangeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         this.rangesDataSource = this.rangesDataSource.concat(response.data.value);

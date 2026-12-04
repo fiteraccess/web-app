@@ -34,6 +34,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { WorkflowDiagramComponent } from './workflow-diagram/workflow-diagram.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 export interface JobStep {
   stepName: string;
@@ -186,7 +187,7 @@ export class WorkflowJobsComponent implements OnInit {
               layout: { addButtonText: 'Add' },
               formfields: frmFields
             };
-            const stepDialogRef = this.dialog.open(FormDialogComponent, { data });
+            const stepDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
             stepDialogRef.afterClosed().subscribe((response: any) => {
               if (response.data) {
                 this.jobStepsData = this.jobStepsData.concat(response.data.value);

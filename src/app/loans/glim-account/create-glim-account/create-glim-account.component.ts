@@ -39,6 +39,7 @@ import { LoansAccountPreviewStepComponent } from '../../loans-account-stepper/lo
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBasicDetails } from '../../models/loan-product.model';
 import { LOAN_PRODUCT_TYPE } from 'app/products/loan-products/models/loan-product.model';
+import { sanitizeForLog } from 'app/core/utils/log-sanitizer';
 
 /** How one member loan relates to the other loans of the same GLIM application. */
 interface GlimApplicationLink {
@@ -360,6 +361,6 @@ export class CreateGlimAccountComponent {
       for (const e of body.errors) parts.push(String(e?.developerMessage ?? ''));
     }
     if (context) parts.push(`Context: ${JSON.stringify(context)}`);
-    console.error(parts.join(' ').trim());
+    console.error(sanitizeForLog(parts.join(' ').trim()));
   }
 }

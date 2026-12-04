@@ -169,5 +169,5 @@ export interface DeleteTenantResponse {
  * exported because `AuthenticationService` clears them on logout — a web-app logout must not leave
  * a higher-privilege session behind in the tab.
  */
-export const TENANT_MASTER_CREDENTIALS_KEY = 'mifosXTenantMasterCredentials';
-export const TENANT_MASTER_USERNAME_KEY = 'mifosXTenantMasterUsername';
+export const TENANT_MASTER_SESSION_SLOT = 'mifosXTenantMasterSession';
+export const TENANT_MASTER_SIGNED_IN_AS_SLOT = 'mifosXTenantMasterSignedInAs';

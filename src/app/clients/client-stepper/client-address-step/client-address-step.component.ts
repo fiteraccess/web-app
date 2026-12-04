@@ -33,6 +33,7 @@ import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { hasCoordinateValue, normalizeAddressCoordinates } from 'app/clients/utils/address-coordinate.util';
 import { environment } from 'environments/environment';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Client Address Step Component
@@ -95,7 +96,7 @@ export class ClientAddressStepComponent {
         this.translateService.instant('labels.heading.Address'),
       formfields: this.getAddressFormFields()
     };
-    const addAddressDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const addAddressDialogRef = openDialog(this.dialog, FormDialogComponent, { data, width: '50rem' });
     addAddressDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const normalizedAddressData = this.normalizeAddressData(response.data.value);
@@ -126,7 +127,7 @@ export class ClientAddressStepComponent {
       formfields: this.getAddressFormFields(address),
       layout: { addButtonText: 'Edit' }
     };
-    const editAddressDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const editAddressDialogRef = openDialog(this.dialog, FormDialogComponent, { data, width: '50rem' });
     editAddressDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const normalizedAddressData = this.normalizeAddressData(response.data.value);

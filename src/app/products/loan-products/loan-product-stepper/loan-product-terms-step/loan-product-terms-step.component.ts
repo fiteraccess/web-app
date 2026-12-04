@@ -53,6 +53,7 @@ import {
   greaterThanZeroValidator,
   withinBoundsValidator
 } from 'app/shared/validators/working-capital-pricing.validator';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-product-terms-step',
@@ -657,7 +658,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
 
   addVariationsForBorrowerCycle(formType: string, variationsForBorrowerCycleFormArray: UntypedFormArray) {
     const data = this.getData(formType);
-    const addVariationsForBorrowerCycleDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const addVariationsForBorrowerCycleDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     addVariationsForBorrowerCycleDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         variationsForBorrowerCycleFormArray.push(response.data);
@@ -675,7 +676,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
       ...this.getData(formType, variationsForBorrowerCycleFormArray.at(index).value),
       layout: { addButtonText: 'Edit' }
     };
-    const addVariationsForBorrowerCycleDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const addVariationsForBorrowerCycleDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     addVariationsForBorrowerCycleDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         variationsForBorrowerCycleFormArray.at(index).patchValue(response.data.value);

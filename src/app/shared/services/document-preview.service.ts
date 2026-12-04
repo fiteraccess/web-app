@@ -74,7 +74,11 @@ interface CachedPreview {
   providedIn: 'root'
 })
 export class DocumentPreviewService {
-  private readonly previewCache = new Map<string, CachedPreview>();
+  /**
+   * Cached previews keyed by document id. A prototype-less record rather than a `Map`, so a
+   * document id can never collide with an inherited `Object.prototype` member.
+   */
+  private previewCache: Record<string, CachedPreview> = Object.create(null);
 
   /**
    * Determine whether the document can be previewed inline.
@@ -108,7 +112,7 @@ export class DocumentPreviewService {
     document: DocumentDescriptor,
     downloadFn: (descriptor: DocumentDescriptor) => Observable<Blob>
   ): Promise<{ url: string; type: DocumentPreviewType }> {
-    const cached = this.previewCache.get(document.id);
+    const cached = this.previewCache[document.id];
     if (cached) {
       return { url: cached.url, type: cached.type };
     }
@@ -116,7 +120,7 @@ export class DocumentPreviewService {
     const inline = this.getInlineData(document);
     if (inline) {
       const type = this.detectType(inline.mimeType, document.fileName, document.fileData);
-      this.previewCache.set(document.id, { url: inline.url, type, isObjectUrl: inline.isObjectUrl });
+      this.previewCache[document.id] = { url: inline.url, type, isObjectUrl: inline.isObjectUrl };
       return { url: inline.url, type };
     }
 
@@ -127,7 +131,7 @@ export class DocumentPreviewService {
       document.fileData
     );
     const objectUrl = URL.createObjectURL(this.withPreviewableMimeType(blob, type));
-    this.previewCache.set(document.id, { url: objectUrl, type, isObjectUrl: true });
+    this.previewCache[document.id] = { url: objectUrl, type, isObjectUrl: true };
     return { url: objectUrl, type };
   }
 
@@ -135,23 +139,23 @@ export class DocumentPreviewService {
    * Revoke an object URL if it was created by this service.
    */
   release(documentId: string): void {
-    const cached = this.previewCache.get(documentId);
+    const cached = this.previewCache[documentId];
     if (cached?.isObjectUrl) {
       URL.revokeObjectURL(cached.url);
     }
-    this.previewCache.delete(documentId);
+    delete this.previewCache[documentId];
   }
 
   /**
    * Clean up all cached URLs.
    */
   clear(): void {
-    this.previewCache.forEach((cached) => {
+    Object.values(this.previewCache).forEach((cached) => {
       if (cached.isObjectUrl) {
         URL.revokeObjectURL(cached.url);
       }
     });
-    this.previewCache.clear();
+    this.previewCache = Object.create(null);
   }
 
   private getInlineData(document: DocumentDescriptor): { url: string; mimeType?: string; isObjectUrl: boolean } | null {

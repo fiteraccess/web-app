@@ -57,6 +57,7 @@ import {
   getDepositProductChartSlabsErrorKey,
   normalizeDepositProductInterestRateCharts
 } from 'app/products/deposit-product-interest-rate-chart.util';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-recurring-deposit-product-interest-rate-chart-step',
@@ -402,7 +403,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
 
   addChartSlab(chartSlabs: UntypedFormArray) {
     const data = { ...this.getData('Slab') };
-    const dialogRef = this.dialog.open(FormDialogComponent, { data });
+    const dialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         response.data.addControl('incentives', this.formBuilder.array([]));
@@ -423,7 +424,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
 
   editChartSlab(chartSlabs: UntypedFormArray, chartSlabIndex: number) {
     const data = { ...this.getData('Slab', chartSlabs.at(chartSlabIndex).value), layout: { addButtonText: 'Edit' } };
-    const dialogRef = this.dialog.open(FormDialogComponent, { data });
+    const dialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         chartSlabs.at(chartSlabIndex).patchValue(response.data.value);

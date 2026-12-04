@@ -17,7 +17,7 @@ import { Observable, tap } from 'rxjs';
 import { SettingsService } from 'app/settings/settings.service';
 
 /** Custom Models */
-import { TENANT_MASTER_CREDENTIALS_KEY, TENANT_MASTER_USERNAME_KEY, TenantTemplate } from './models/tenant.model';
+import { TENANT_MASTER_SESSION_SLOT, TENANT_MASTER_SIGNED_IN_AS_SLOT, TenantTemplate } from './models/tenant.model';
 
 /**
  * Path of the tenant management API, below the server's API provider path.
@@ -65,8 +65,10 @@ export class TenantMasterSessionService {
    */
   private http = new HttpClient(inject(HttpBackend));
 
-  private readonly credentials = signal<string | null>(sessionStorage.getItem(TENANT_MASTER_CREDENTIALS_KEY) ?? null);
-  private readonly masterUsername = signal<string | null>(sessionStorage.getItem(TENANT_MASTER_USERNAME_KEY) ?? null);
+  private readonly credentials = signal<string | null>(sessionStorage.getItem(TENANT_MASTER_SESSION_SLOT) ?? null);
+  private readonly masterUsername = signal<string | null>(
+    sessionStorage.getItem(TENANT_MASTER_SIGNED_IN_AS_SLOT) ?? null
+  );
 
   /** Whether this tab holds a master credential. */
   readonly isSignedIn = computed(() => !!this.credentials());
@@ -103,15 +105,15 @@ export class TenantMasterSessionService {
 
   /** Drops the master credential from this tab. */
   signOut(): void {
-    sessionStorage.removeItem(TENANT_MASTER_CREDENTIALS_KEY);
-    sessionStorage.removeItem(TENANT_MASTER_USERNAME_KEY);
+    sessionStorage.removeItem(TENANT_MASTER_SESSION_SLOT);
+    sessionStorage.removeItem(TENANT_MASTER_SIGNED_IN_AS_SLOT);
     this.credentials.set(null);
     this.masterUsername.set(null);
   }
 
   private store(username: string, token: string): void {
-    sessionStorage.setItem(TENANT_MASTER_CREDENTIALS_KEY, token);
-    sessionStorage.setItem(TENANT_MASTER_USERNAME_KEY, username);
+    sessionStorage.setItem(TENANT_MASTER_SESSION_SLOT, token);
+    sessionStorage.setItem(TENANT_MASTER_SIGNED_IN_AS_SLOT, username);
     this.credentials.set(token);
     this.masterUsername.set(username);
   }

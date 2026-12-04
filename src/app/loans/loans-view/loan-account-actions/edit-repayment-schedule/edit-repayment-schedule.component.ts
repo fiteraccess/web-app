@@ -24,6 +24,7 @@ import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
 import { RepaymentScheduleTabComponent } from '../../repayment-schedule-tab/repayment-schedule-tab.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-edit-repayment-schedule',
@@ -164,7 +165,7 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
       title: 'Pattern Update',
       formfields: formfields
     };
-    const addDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const addDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     addDialogRef
       .afterClosed()
       .subscribe((response: { data?: { value?: { fromPeriod: number; toPeriod: number; amount: number } } }) => {

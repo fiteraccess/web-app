@@ -36,6 +36,7 @@ import {
   WC_PAYMENT_AMOUNT_CALCULATION_STRATEGY,
   resolvePaymentAmountCalculationStrategy
 } from 'app/loans/models/working-capital/working-capital-loan-account.model';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-period-payment-rates',
@@ -147,7 +148,7 @@ export class LoanPeriodPaymentRatesComponent implements OnInit {
       layout: { addButtonText: this.translateService.instant('labels.buttons.Add') },
       formfields: formfields
     };
-    const dialogRef = this.dialog.open(FormDialogComponent, { data });
+    const dialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const { periodPaymentRate, effectiveDate, note } = response.data.value;

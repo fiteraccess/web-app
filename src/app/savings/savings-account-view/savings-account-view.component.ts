@@ -55,6 +55,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Savings Account View Component
@@ -355,7 +356,7 @@ export class SavingsAccountViewComponent implements OnInit {
    * Enables withhold tax for savings account.
    */
   private enableWithHoldTax() {
-    const deleteSavingsAccountDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
+    const deleteSavingsAccountDialogRef = openDialog(this.dialog, ToggleWithholdTaxDialogComponent, {
       data: { isEnable: true }
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
@@ -376,7 +377,7 @@ export class SavingsAccountViewComponent implements OnInit {
    * Disables withhold tac for savings account
    */
   private disableWithHoldTax() {
-    const disableWithHoldTaxDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
+    const disableWithHoldTaxDialogRef = openDialog(this.dialog, ToggleWithholdTaxDialogComponent, {
       data: { isEnable: false }
     });
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {

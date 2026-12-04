@@ -31,6 +31,7 @@ import {
   WorkingCapitalNearBreachActions
 } from './models/working-capital/working-capital-loan-account.model';
 import { CreditOriginationBoard } from './models/credit-origination-board.model';
+import { encodePathSegment } from 'app/core/utils/api-path';
 
 /**
  * Loans service.
@@ -683,7 +684,10 @@ export class LoansService {
   }
 
   downloadLoanDocument(parentEntityId: string, documentId: string) {
-    return this.http.get(`/loans/${parentEntityId}/documents/${documentId}/attachment`, { responseType: 'blob' });
+    return this.http.get(
+      `/loans/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}/attachment`,
+      { responseType: 'blob' }
+    );
   }
 
   deleteLoanDocument(loanId: any, documentId: any): Observable<any> {
