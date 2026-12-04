@@ -111,6 +111,9 @@
   window['env']['mifosInterbankTransfersEnabled'] = '$MIFOS_INTERBANK_TRANSFERS_ENABLED';
   window['env']['cbIldEnabled'] = '$CB_ILD_ENABLED';
   window['env']['pluginBaseUrl'] = '$PLUGIN_BASE_URL';
+  window['env']['cbIldKycOfficerCredentials'] = '$CB_ILD_KYC_OFFICER_CREDENTIALS';
+  window['env']['cbIldCreditAnalystCredentials'] = '$CB_ILD_CREDIT_ANALYST_CREDENTIALS';
+  window['env']['cbIldComplianceCredentials'] = '$CB_ILD_COMPLIANCE_CREDENTIALS';
 
   // Remittance Module Environment variables
   window['env']['mifosRemittanceApiClientUrl'] = '$MIFOS_REMITTANCE_API_CLIENT_URL';

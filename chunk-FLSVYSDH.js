@@ -1,0 +1,1 @@
+import{a as i}from"./chunk-A5MBYYGJ.js";import{W as r,_ as e}from"./chunk-6Z3RC67V.js";var m=(()=>{class t{constructor(){this.organizationService=e(i)}resolve(){return this.organizationService.getCurrencies()}static{this.\u0275fac=function(o){return new(o||t)}}static{this.\u0275prov=r({token:t,factory:t.\u0275fac})}}return t})();export{m as a};
