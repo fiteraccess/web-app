@@ -13,6 +13,7 @@ import { Dates } from 'app/core/utils/dates';
 
 /** Environment Imports */
 import { environment } from '../../environments/environment';
+import { normalizeServerUrl, normalizeServerUrls } from 'app/core/utils/server-url';
 
 /**
  * Settings Service
@@ -75,7 +76,10 @@ export class SettingsService {
    * @param {string} url URL
    */
   setServer(url: string) {
-    localStorage.setItem('mifosXServerURL', url);
+    const server = normalizeServerUrl(url);
+    if (server) {
+      localStorage.setItem('mifosXServerURL', server);
+    }
   }
 
   /**
@@ -83,7 +87,7 @@ export class SettingsService {
    * @param {string[]} list List of default servers
    */
   setServers(list: string[]) {
-    localStorage.setItem('mifosXServers', JSON.stringify(list));
+    localStorage.setItem('mifosXServers', JSON.stringify(normalizeServerUrls(list)));
   }
 
   /**

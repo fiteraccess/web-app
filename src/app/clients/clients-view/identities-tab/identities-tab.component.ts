@@ -63,6 +63,7 @@ import { Dates } from 'app/core/utils/dates';
 import { downloadBlob } from 'app/core/utils/file-download.utils';
 import { SettingsService } from 'app/settings/settings.service';
 import { AlertService } from 'app/core/alert/alert.service';
+import { sanitizeForLog } from 'app/core/utils/log-sanitizer';
 
 /** How much of a sheet fits legibly on a card before it stops being a glance and starts being noise. */
 const THUMBNAIL_ROWS = 5;
@@ -182,7 +183,7 @@ export class IdentitiesTabComponent implements OnDestroy {
    * Parses in flight, keyed by document id. The card starts one on load and a click can arrive
    * before it settles, so callers share the pending promise rather than each fetching the file.
    */
-  private spreadsheetLoads = new Map<string, Promise<SpreadsheetPreview>>();
+  private spreadsheetLoads: Record<string, Promise<SpreadsheetPreview>> = Object.create(null);
   private lightboxInstance: LightGallery | null = null;
   private readonly lightboxPlugins = [
     lgZoom,
@@ -489,7 +490,6 @@ export class IdentitiesTabComponent implements OnDestroy {
         dynamic: true,
         dynamicEl: items,
         plugins: this.lightboxPlugins,
-        licenseKey: '0000-0000-000-0000',
         download: false,
         escKey: true,
         closable: true,
@@ -535,14 +535,14 @@ export class IdentitiesTabComponent implements OnDestroy {
     if (cached) {
       return Promise.resolve(cached);
     }
-    const pending = this.spreadsheetLoads.get(document.id);
+    const pending = this.spreadsheetLoads[document.id];
     if (pending) {
       return pending;
     }
-    const load = this.loadSpreadsheetPreview(identity, document).finally(() =>
-      this.spreadsheetLoads.delete(document.id)
-    );
-    this.spreadsheetLoads.set(document.id, load);
+    const load = this.loadSpreadsheetPreview(identity, document).finally(() => {
+      delete this.spreadsheetLoads[document.id];
+    });
+    this.spreadsheetLoads[document.id] = load;
     return load;
   }
 
@@ -596,7 +596,7 @@ export class IdentitiesTabComponent implements OnDestroy {
     if (this.isSpreadsheet(document)) {
       // A failure here only costs the card its mini grid; the click path reports it properly.
       this.resolveSpreadsheetPreview(identity, document).catch((error) =>
-        console.error('Unable to read spreadsheet', document?.id, error)
+        console.error('Unable to read spreadsheet', sanitizeForLog(document?.id), sanitizeForLog(error))
       );
       return;
     }

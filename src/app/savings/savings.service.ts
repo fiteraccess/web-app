@@ -19,6 +19,7 @@ import {
 } from './models/savings-account-transaction.model';
 
 import { AcquisitionBoard } from './models/acquisition-board.model';
+import { encodePathSegment } from 'app/core/utils/api-path';
 
 export interface SinpeSubscriptionPayload {
   clientId: string | number;
@@ -511,7 +512,10 @@ export class SavingsService {
   }
 
   downloadSavingsDocument(parentEntityId: string, documentId: string) {
-    return this.http.get(`/savings/${parentEntityId}/documents/${documentId}/attachment`, { responseType: 'blob' });
+    return this.http.get(
+      `/savings/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}/attachment`,
+      { responseType: 'blob' }
+    );
   }
 
   deleteSavingsDocument(savingAccountId: any, documentId: any): Observable<any> {

@@ -33,12 +33,12 @@ import { LoginContext } from './login-context.model';
 import { Credentials } from './credentials.model';
 import { getOAuthConfig, getActiveAuthMode, AuthMode } from './oauth.config';
 import {
-  TENANT_MASTER_CREDENTIALS_KEY,
-  TENANT_MASTER_USERNAME_KEY
+  TENANT_MASTER_SESSION_SLOT,
+  TENANT_MASTER_SIGNED_IN_AS_SLOT
 } from 'app/system/tenant-management/models/tenant.model';
 
 /** Custom Utilities */
-import { sanitizeReturnUrl } from '../utils/return-url.utils';
+import { DEFAULT_RETURN_URL, sanitizeReturnUrl } from '../utils/return-url.utils';
 
 /**
  * Authentication workflow.
@@ -466,9 +466,12 @@ export class AuthenticationService {
         if (logoutWindow) {
           logoutWindow.close();
         }
-        let targetUrl = `${window.location.origin}/#/login`;
-        if (returnUrl) {
-          targetUrl += `?returnUrl=${encodeURIComponent(returnUrl)}`;
+        // Same-origin hash route (equivalent to `${origin}/#/login`); the preserved deep link is
+        // validated as an in-app route and percent-encoded before it is put in the query string.
+        const safeReturnUrl = returnUrl ? sanitizeReturnUrl(returnUrl) : DEFAULT_RETURN_URL;
+        let targetUrl = '/#/login';
+        if (safeReturnUrl !== DEFAULT_RETURN_URL) {
+          targetUrl += `?returnUrl=${encodeURIComponent(safeReturnUrl)}`;
         }
         window.location.href = targetUrl;
       }, 500);
@@ -543,8 +546,8 @@ export class AuthenticationService {
         store.removeItem(this.twoFactorAuthenticationTokenStorageKey);
         // The tenant management master credential is a separate, higher-privilege session held in
         // this tab. Leaving it behind would let whoever logs in next administer every tenant.
-        store.removeItem(TENANT_MASTER_CREDENTIALS_KEY);
-        store.removeItem(TENANT_MASTER_USERNAME_KEY);
+        store.removeItem(TENANT_MASTER_SESSION_SLOT);
+        store.removeItem(TENANT_MASTER_SIGNED_IN_AS_SLOT);
       });
       this.cleanupLegacyStorage();
 

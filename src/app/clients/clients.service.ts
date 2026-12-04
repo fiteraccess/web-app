@@ -15,6 +15,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 
 import { environment } from 'environments/environment';
+import { encodePathSegment } from 'app/core/utils/api-path';
 
 export interface ClientIdentifierPayload {
   documentTypeId: number | string;
@@ -303,9 +304,12 @@ export class ClientsService {
   }
 
   downloadClientIdentificationDocument(parentEntityId: string, documentId: string) {
-    return this.http.get(`/client_identifiers/${parentEntityId}/documents/${documentId}/attachment`, {
-      responseType: 'blob'
-    });
+    return this.http.get(
+      `/client_identifiers/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}/attachment`,
+      {
+        responseType: 'blob'
+      }
+    );
   }
 
   uploadClientIdentifierDocument(identifierId: string, documentData: any) {
@@ -320,7 +324,10 @@ export class ClientsService {
     if (!this.isValidDocumentId(documentId)) {
       return this.invalidDocumentIdError();
     }
-    return this.http.get(`/clients/${parentEntityId}/documents/${documentId}/attachment`, { responseType: 'blob' });
+    return this.http.get(
+      `/clients/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}/attachment`,
+      { responseType: 'blob' }
+    );
   }
 
   uploadClientDocument(clientId: string, documentData: any) {

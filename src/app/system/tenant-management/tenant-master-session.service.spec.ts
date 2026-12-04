@@ -13,7 +13,7 @@ import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
 
 import { SettingsService } from 'app/settings/settings.service';
 import { TenantMasterSessionService } from './tenant-master-session.service';
-import { TENANT_MASTER_CREDENTIALS_KEY, TENANT_MASTER_USERNAME_KEY } from './models/tenant.model';
+import { TENANT_MASTER_SESSION_SLOT, TENANT_MASTER_SIGNED_IN_AS_SLOT } from './models/tenant.model';
 
 /**
  * The shared Jest setup replaces storage with call spies that keep nothing, so these tests install
@@ -98,8 +98,8 @@ describe('TenantMasterSessionService', () => {
 
     expect(service.isSignedIn()).toBe(true);
     expect(service.username()).toBe('master');
-    expect(sessionStorage.getItem(TENANT_MASTER_CREDENTIALS_KEY)).toBe(btoa('master:a long master password'));
-    expect(sessionStorage.getItem(TENANT_MASTER_USERNAME_KEY)).toBe('master');
+    expect(sessionStorage.getItem(TENANT_MASTER_SESSION_SLOT)).toBe(btoa('master:a long master password'));
+    expect(sessionStorage.getItem(TENANT_MASTER_SIGNED_IN_AS_SLOT)).toBe('master');
   });
 
   it('keeps nothing when the credential is rejected', () => {
@@ -107,7 +107,7 @@ describe('TenantMasterSessionService', () => {
     httpMock.expectOne(`${baseUrl}/template`).flush('', { status: 401, statusText: 'Unauthorized' });
 
     expect(service.isSignedIn()).toBe(false);
-    expect(sessionStorage.getItem(TENANT_MASTER_CREDENTIALS_KEY)).toBeNull();
+    expect(sessionStorage.getItem(TENANT_MASTER_SESSION_SLOT)).toBeNull();
   });
 
   it('drops the credential on sign out', () => {
@@ -118,7 +118,7 @@ describe('TenantMasterSessionService', () => {
 
     expect(service.isSignedIn()).toBe(false);
     expect(service.username()).toBeNull();
-    expect(sessionStorage.getItem(TENANT_MASTER_CREDENTIALS_KEY)).toBeNull();
-    expect(sessionStorage.getItem(TENANT_MASTER_USERNAME_KEY)).toBeNull();
+    expect(sessionStorage.getItem(TENANT_MASTER_SESSION_SLOT)).toBeNull();
+    expect(sessionStorage.getItem(TENANT_MASTER_SIGNED_IN_AS_SLOT)).toBeNull();
   });
 });
