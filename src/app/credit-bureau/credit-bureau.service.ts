@@ -22,15 +22,7 @@ import {
   CbildRole
 } from './credit-bureau.models';
 
-/** Dev credentials — production: replace with Fineract JWT or env-based auth */
-const CBILD_ROLE_CREDENTIALS: Record<string, string> = {
-  KYC_OFFICER: btoa('kyc_officer:password'),
-  CREDIT_ANALYST: btoa('credit_analyst:password'),
-  COMPLIANCE: btoa('compliance:password')
-};
-
 const CBILD_ROLE_KEY = 'cbild_role';
-const CBILD_CREDENTIALS_KEY = 'cbild_credentials';
 
 /**
  * CB-ILD — Credit Bureau Information Lifecycle Dashboard
@@ -61,7 +53,6 @@ export class CreditBureauService {
 
   setRole(role: CbildRole): void {
     sessionStorage.setItem(CBILD_ROLE_KEY, role);
-    sessionStorage.setItem(CBILD_CREDENTIALS_KEY, CBILD_ROLE_CREDENTIALS[role]);
   }
 
   getRole(): CbildRole {
@@ -74,12 +65,17 @@ export class CreditBureauService {
     return stored && validRoles.includes(stored as CbildRole) ? (stored as CbildRole) : 'CREDIT_ANALYST';
   }
 
+  /**
+   * Basic-auth credentials for the active role come from the deployment environment
+   * (`environment.cbIldRoleCredentials`), never from source code or browser storage.
+   */
   getHeaders(): HttpHeaders {
-    const credentials = sessionStorage.getItem(CBILD_CREDENTIALS_KEY) || CBILD_ROLE_CREDENTIALS['CREDIT_ANALYST'];
-    return new HttpHeaders({
-      Authorization: `Basic ${credentials}`,
-      'Content-Type': 'application/json'
-    });
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const roleCredentials: string | undefined = environment.cbIldRoleCredentials?.[this.getRole()];
+    if (roleCredentials) {
+      headers['Authorization'] = `Basic ${btoa(roleCredentials)}`;
+    }
+    return new HttpHeaders(headers);
   }
 
   getBureauReadiness(clientId: number): Observable<KycReadinessResult> {
