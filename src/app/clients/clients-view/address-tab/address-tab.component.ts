@@ -47,6 +47,7 @@ import {
 } from 'app/clients/utils/address-coordinate.util';
 import { environment } from 'environments/environment';
 import { YesnoPipe } from 'app/pipes/yesno.pipe';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Clients Address Tab Component
@@ -129,7 +130,7 @@ export class AddressTabComponent {
       formfields: this.getAddressFormFields('add'),
       contentTemplate: this.addressLocationMapDialogTemplate
     };
-    const addAddressDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const addAddressDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     this.setupPostalCodeLookup(addAddressDialogRef);
     addAddressDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
@@ -166,7 +167,7 @@ export class AddressTabComponent {
       contentTemplate: this.addressLocationMapDialogTemplate,
       layout: { addButtonText: 'Edit' }
     };
-    const editAddressDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editAddressDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     this.setupPostalCodeLookup(editAddressDialogRef);
     editAddressDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {

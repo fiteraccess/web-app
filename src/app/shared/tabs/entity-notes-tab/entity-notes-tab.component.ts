@@ -20,6 +20,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-entity-notes-tab',
@@ -72,7 +73,7 @@ export class EntityNotesTabComponent implements OnInit {
   }
 
   editNote(noteId: string, noteContent: string, index: number) {
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, {
+    const editNoteDialogRef = openDialog(this.dialog, FormDialogComponent, {
       data: {
         formfields: [
           {

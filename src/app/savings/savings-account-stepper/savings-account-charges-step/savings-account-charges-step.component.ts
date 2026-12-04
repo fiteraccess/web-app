@@ -41,6 +41,7 @@ import { ChargesFilterPipe } from '../../../pipes/charges-filter.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Savings Account Charges Step
@@ -175,7 +176,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
@@ -206,7 +207,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         let newCharge: any;
@@ -249,7 +250,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };

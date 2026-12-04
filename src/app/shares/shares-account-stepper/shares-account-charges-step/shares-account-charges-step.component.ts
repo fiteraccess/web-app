@@ -36,6 +36,7 @@ import {
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { ChargesFilterPipe } from '../../../pipes/charges-filter.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Shares Account Charges Step
@@ -139,7 +140,7 @@ export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Submit' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };

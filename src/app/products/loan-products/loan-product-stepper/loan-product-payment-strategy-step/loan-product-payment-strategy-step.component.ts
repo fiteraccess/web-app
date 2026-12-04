@@ -38,6 +38,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-product-payment-strategy-step',
@@ -134,7 +135,7 @@ export class LoanProductPaymentStrategyStepComponent implements OnInit {
       },
       formfields: formfields
     };
-    const transactionTypeDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const transactionTypeDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     transactionTypeDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const defaultPaymentAllocation: AdvancedPaymentAllocation = this.advancedPaymentAllocations[0];

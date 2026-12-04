@@ -65,6 +65,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanCharge } from 'app/loans/models/loan-charge.model';
 import { FormatNumberPipe } from '@pipes/format-number.pipe';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-charges-tab',
@@ -277,7 +278,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const payChargeDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const locale = this.settingsService.language.code;
@@ -340,7 +341,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editChargeDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const locale = this.settingsService.language.code;

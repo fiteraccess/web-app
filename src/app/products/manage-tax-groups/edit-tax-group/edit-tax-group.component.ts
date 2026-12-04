@@ -42,6 +42,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { FindPipe } from '../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Edit Tax Group component.
@@ -160,7 +161,7 @@ export class EditTaxGroupComponent implements OnInit {
       layout: { addButtonText: 'Add' },
       formfields: formfields
     };
-    const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const taxComponentDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const val = {
@@ -209,7 +210,7 @@ export class EditTaxGroupComponent implements OnInit {
       layout: { addButtonText: 'Submit' },
       formfields: formfields
     };
-    const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const taxComponentDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const updatedTaxComponent = { ...taxComponent, ...response.data.value };

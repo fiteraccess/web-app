@@ -52,6 +52,7 @@ import { ResolvedAddress } from 'app/shared/models/postal-code-lookup.model';
 /** Custom Imports */
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { hasValidCoordinatePair } from 'app/clients/utils/address-coordinate.util';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-office-address-tab',
@@ -210,7 +211,7 @@ export class AddressTabComponent implements OnInit {
       formfields: this.getAddressFormFields(address),
       layout: { addButtonText: this.translateService.instant('labels.buttons.Edit') }
     };
-    const editAddressDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editAddressDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     this.setupPostalCodeLookup(editAddressDialogRef);
     editAddressDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {

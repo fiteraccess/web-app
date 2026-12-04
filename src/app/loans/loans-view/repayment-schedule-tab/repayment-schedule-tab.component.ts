@@ -62,6 +62,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-repayment-schedule-tab',
@@ -341,7 +342,7 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
       title: `Period ${period.period} - ${editable.originalDueDate}`,
       formfields: formfields
     };
-    const editDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const editDialogRef = openDialog(this.dialog, FormDialogComponent, { data, width: '50rem' });
     editDialogRef
       .afterClosed()
       .subscribe((response: { data?: { value?: { dueDate?: Date; installmentAmount?: number } } }) => {

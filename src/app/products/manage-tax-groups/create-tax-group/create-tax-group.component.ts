@@ -48,6 +48,7 @@ import {
 import { FindPipe } from '../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Create Tax Group component.
@@ -166,7 +167,7 @@ export class CreateTaxGroupComponent implements OnInit {
       layout: { addButtonText: 'Add' },
       formfields: formfields
     };
-    const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const taxComponentDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat(response.data.value);
@@ -200,7 +201,7 @@ export class CreateTaxGroupComponent implements OnInit {
       layout: { addButtonText: 'Submit' },
       formfields: formfields
     };
-    const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const taxComponentDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const updatedMemeber = { ...taxComponent, ...response.data.value };

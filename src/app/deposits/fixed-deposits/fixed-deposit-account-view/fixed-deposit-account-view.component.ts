@@ -42,6 +42,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Fixed Deposits Account View Component
@@ -244,7 +245,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Fixed deposits endpoint is not supported so using Savings endpoint.
    */
   private enableWithHoldTax() {
-    const deleteSavingsAccountDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
+    const deleteSavingsAccountDialogRef = openDialog(this.dialog, ToggleWithholdTaxDialogComponent, {
       data: { isEnable: true }
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
@@ -265,7 +266,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Fixed deposits endpoint is not supported so using Savings endpoint.
    */
   private disableWithHoldTax() {
-    const disableWithHoldTaxDialogRef = this.dialog.open(ToggleWithholdTaxDialogComponent, {
+    const disableWithHoldTaxDialogRef = openDialog(this.dialog, ToggleWithholdTaxDialogComponent, {
       data: { isEnable: false }
     });
     disableWithHoldTaxDialogRef.afterClosed().subscribe((response: any) => {

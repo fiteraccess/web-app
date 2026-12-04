@@ -39,6 +39,7 @@ import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { formatDatatableDisplayLabel } from '@pipes/datatable-display-label.pipe';
 import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-datatable-single-row',
@@ -175,7 +176,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
       title: this.getAddDialogTitle(),
       formfields: formfields
     };
-    const addDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const addDialogRef = openDialog(this.dialog, FormDialogComponent, { data, width: '50rem' });
     addDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         dateTransformColumns.forEach((column) => {
@@ -253,7 +254,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Submit' },
       pristine: false
     };
-    const editDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const editDialogRef = openDialog(this.dialog, FormDialogComponent, { data, width: '50rem' });
     editDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         dateTransformColumns.forEach((column) => {

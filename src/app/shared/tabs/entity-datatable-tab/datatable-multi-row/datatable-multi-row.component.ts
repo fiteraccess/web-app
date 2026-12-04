@@ -57,6 +57,7 @@ import * as _ from 'lodash';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface DatatableColumnHeader {
   columnName: string;
@@ -243,7 +244,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
       title: this.getAddDialogTitle(),
       formfields: formfields
     };
-    const addDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const addDialogRef = openDialog(this.dialog, FormDialogComponent, { data, width: '50rem' });
     addDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         dateTransformColumns.forEach((column) => {
@@ -304,7 +305,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
       layout: { addButtonText: 'labels.buttons.Save' },
       pristine: false
     };
-    const editDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const editDialogRef = openDialog(this.dialog, FormDialogComponent, { data, width: '50rem' });
     editDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         dateTransformColumns.forEach((column) => {

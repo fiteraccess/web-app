@@ -49,6 +49,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { AccountsFilterPipe } from '../../../pipes/accounts-filter.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-client-approval',
@@ -182,7 +183,7 @@ export class ClientApprovalComponent implements AfterViewInit {
       formfields: formfields,
       pristine: false
     };
-    const clientApprovalDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const clientApprovalDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     clientApprovalDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         this.bulkClientApproval(response.data);

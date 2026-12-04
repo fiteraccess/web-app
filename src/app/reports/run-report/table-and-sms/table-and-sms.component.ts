@@ -41,6 +41,7 @@ import * as ExcelJS from 'exceljs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatIcon } from '@angular/material/icon';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Table and SMS Component
@@ -183,7 +184,7 @@ export class TableAndSmsComponent implements OnChanges {
       layout: { addButtonText: 'Export to File' },
       formfields: formfields
     };
-    const exportDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const exportDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     exportDialogRef.afterClosed().subscribe((response: { data: any }) => {
       if (response?.data) {
         this.downloadCSV(response.data.value.fileName, response.data.value.delimiter);

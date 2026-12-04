@@ -56,6 +56,7 @@ import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ExternalIdentifierComponent } from '../../shared/external-identifier/external-identifier.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Manage Funds component.
@@ -202,7 +203,7 @@ export class ManageFundsComponent implements OnInit, AfterViewInit {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editFundDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editFundDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editFundDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         this.organizationservice

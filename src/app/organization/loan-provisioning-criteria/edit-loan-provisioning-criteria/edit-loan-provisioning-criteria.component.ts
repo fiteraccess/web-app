@@ -43,6 +43,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FindPipe } from '../../../pipes/find.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Edit Loan Provisioning Criteria Component.
@@ -175,7 +176,7 @@ export class EditLoanProvisioningCriteriaComponent implements OnInit {
       formfields: this.getDefinitionFormFields(definition),
       layout: { addButtonText: 'Confirm' }
     };
-    const editDefinitionDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editDefinitionDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editDefinitionDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const definitionData = {

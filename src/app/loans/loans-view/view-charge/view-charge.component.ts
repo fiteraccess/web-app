@@ -33,6 +33,7 @@ import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Charge Component.
@@ -106,7 +107,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const payChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const payChargeDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     payChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const locale = this.settingsService.language.code;
@@ -188,7 +189,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editChargeDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editChargeDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const locale = this.settingsService.language.code;

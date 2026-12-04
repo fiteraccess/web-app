@@ -47,6 +47,7 @@ import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 
 /** Custom Imports */
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface OfficeServiceData {
   officeServiceId?: string | number;
@@ -145,7 +146,7 @@ export class ServicesTabComponent implements OnInit {
       formfields: this.getServiceFormFields(),
       layout: { addButtonText: this.translateService.instant('labels.buttons.Submit') }
     };
-    const addServiceDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const addServiceDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     addServiceDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         this.saveService(
@@ -173,7 +174,7 @@ export class ServicesTabComponent implements OnInit {
       formfields: this.getServiceFormFields(service),
       layout: { addButtonText: this.translateService.instant('labels.buttons.Edit') }
     };
-    const editServiceDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editServiceDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     editServiceDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         this.saveService(

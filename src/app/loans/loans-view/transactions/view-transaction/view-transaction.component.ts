@@ -66,6 +66,7 @@ import {
   buildReversalDialogConfig,
   REOPEN_LOAN_WARNING_KEY
 } from '../../loan-transaction-reversal.helper';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** Custom Dialogs */
 
@@ -424,7 +425,8 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
    * @param confirmButtonKey Translation key of the confirm button
    */
   private openReversalDialog(titleKey: string, confirmButtonKey: string): MatDialogRef<FormDialogComponent> {
-    return this.dialog.open(
+    return openDialog(
+      this.dialog,
       FormDialogComponent,
       buildReversalDialogConfig(
         this.translateService,
@@ -556,7 +558,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
       layout: { addButtonText: 'Chargeback' },
       formfields: formfields
     };
-    const chargebackDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const chargebackDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     chargebackDialogRef.afterClosed().subscribe((response: { data: any }) => {
       if (response?.data) {
         if (response.data.value.amount <= this.amountRelationsAllowed) {

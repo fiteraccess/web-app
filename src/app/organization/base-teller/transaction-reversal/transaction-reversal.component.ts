@@ -29,6 +29,7 @@ import {
   ReversalResult,
   TransactionReversalService
 } from './transaction-reversal.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface ReversalConfirmDialogData extends ReversalPreview {
   minorUnitFactor: number;
@@ -320,13 +321,12 @@ export class TransactionReversalComponent implements OnInit {
       .subscribe({
         next: (preview) => {
           this.preview = preview;
-          this.dialog
-            .open(TransactionReversalConfirmDialogComponent, {
-              data: { ...preview, minorUnitFactor: this.factor() } satisfies ReversalConfirmDialogData,
-              width: '560px',
-              maxWidth: '95vw',
-              autoFocus: true
-            })
+          openDialog(this.dialog, TransactionReversalConfirmDialogComponent, {
+            data: { ...preview, minorUnitFactor: this.factor() } satisfies ReversalConfirmDialogData,
+            width: '560px',
+            maxWidth: '95vw',
+            autoFocus: true
+          })
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((confirmed: boolean) => {

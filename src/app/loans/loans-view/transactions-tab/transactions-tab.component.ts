@@ -78,6 +78,7 @@ import {
   REOPEN_LOAN_WARNING_KEY
 } from '../loan-transaction-reversal.helper';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-transactions-tab',
@@ -688,16 +689,16 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
    */
   private reverseTermLoanTransaction(loanId: string, transaction: LoanTransaction): void {
     const dateFormat = this.settingsService.dateFormat;
-    this.dialog
-      .open(
-        FormDialogComponent,
-        buildReversalDialogConfig(
-          this.translateService,
-          'labels.heading.Reverse Transaction',
-          'labels.buttons.Reverse',
-          adjustmentReopensLoan(this.loanDetailsData?.status) ? REOPEN_LOAN_WARNING_KEY : undefined
-        )
+    openDialog(
+      this.dialog,
+      FormDialogComponent,
+      buildReversalDialogConfig(
+        this.translateService,
+        'labels.heading.Reverse Transaction',
+        'labels.buttons.Reverse',
+        adjustmentReopensLoan(this.loanDetailsData?.status) ? REOPEN_LOAN_WARNING_KEY : undefined
       )
+    )
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response: any) => {
@@ -914,7 +915,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
           layout: { addButtonText: this.translateService.instant('labels.buttons.Create Interest Refund') },
           formfields: formfields
         };
-        const dialogRef = this.dialog.open(FormDialogComponent, { data });
+        const dialogRef = openDialog(this.dialog, FormDialogComponent, { data });
         dialogRef.afterClosed().subscribe((response: { data: any }) => {
           if (response?.data) {
             const { amount, transactionDate, ...rest } = response.data.value;
@@ -1004,7 +1005,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
             formfields: formfields,
             pristine: false
           };
-          const chargebackDialogRef = this.dialog.open(FormDialogComponent, { data });
+          const chargebackDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
           chargebackDialogRef.afterClosed().subscribe((response: { data: any }) => {
             if (response?.data) {
               const dateFormat = this.settingsService.dateFormat;
@@ -1085,7 +1086,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
             formfields: formfields,
             pristine: false
           };
-          const chargebackDialogRef = this.dialog.open(FormDialogComponent, { data });
+          const chargebackDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
           chargebackDialogRef.afterClosed().subscribe((response: { data: any }) => {
             if (response?.data) {
               const dateFormat = this.settingsService.dateFormat;

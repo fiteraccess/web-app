@@ -39,6 +39,7 @@ import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-tranche-details',
@@ -206,7 +207,7 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
       layout: { addButtonText: 'Add' },
       formfields: this.buildForm(new Date(), this.currentPrincipalAmount - this.totalMultiDisbursed)
     };
-    const disbursementDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const disbursementDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     disbursementDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const principal = response.data.value.principal * 1;
@@ -233,7 +234,7 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
       layout: { addButtonText: 'Save' },
       formfields: this.buildForm(expectedDisbursementDate, principal)
     };
-    const disbursementDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const disbursementDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     disbursementDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newPrincipal = response.data.value.principal * 1;
