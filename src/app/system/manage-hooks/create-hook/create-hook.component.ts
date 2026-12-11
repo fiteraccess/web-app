@@ -38,6 +38,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Create Hook Component.
@@ -183,7 +184,7 @@ export class CreateHookComponent implements OnInit {
    * Adds the event form to given events form array.
    */
   addEvent() {
-    const addEventDialogRef = this.dialog.open(AddEventDialogComponent, {
+    const addEventDialogRef = openDialog(this.dialog, AddEventDialogComponent, {
       data: this.hooksTemplateData
     });
 
@@ -203,7 +204,7 @@ export class CreateHookComponent implements OnInit {
    * @param {number} index Array index from where event form needs to be removed.
    */
   deleteEvent(index: number) {
-    const deleteEventDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteEventDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext:
           this.translateService.instant('labels.inputs.event with entity name of') +

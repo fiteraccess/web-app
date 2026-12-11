@@ -39,6 +39,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface RescheduleFormData {
   dateFormat: string;
@@ -137,7 +138,7 @@ export class RescheduleLoanComponent {
   }
 
   bulkLoanReschedule(action: string) {
-    const rescheduleLoanDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const rescheduleLoanDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Reschedule Loan'),
         dialogContext:

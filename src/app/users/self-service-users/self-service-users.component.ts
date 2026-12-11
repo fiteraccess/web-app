@@ -45,6 +45,7 @@ import { ClientsService } from 'app/clients/clients.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { UsersService } from '../users.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-self-service-users',
@@ -265,7 +266,7 @@ export class SelfServiceUsersComponent implements OnInit {
     params: any,
     confirmed: () => void
   ): void {
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant(headingKey, params),
         dialogContext: this.translateService.instant(dialogContextKey, params),

@@ -51,6 +51,7 @@ import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { formatTabLabel } from 'app/shared/utils/format-tab-label.util';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-clients-view',
@@ -279,7 +280,7 @@ export class ClientsViewComponent implements OnInit {
    * Deletes the client
    */
   private deleteClient() {
-    const deleteClientDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteClientDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `client with id: ${this.clientViewData.id}` }
     });
     deleteClientDialogRef.afterClosed().subscribe((response: any) => {
@@ -298,7 +299,7 @@ export class ClientsViewComponent implements OnInit {
    * Unassign's the client's staff.
    */
   private unassignStaff() {
-    const unAssignStaffDialogRef = this.dialog.open(UnassignStaffDialogComponent);
+    const unAssignStaffDialogRef = openDialog(this.dialog, UnassignStaffDialogComponent);
     unAssignStaffDialogRef.afterClosed().subscribe((response: { confirm: any }) => {
       if (!response) {
         return;
@@ -318,7 +319,7 @@ export class ClientsViewComponent implements OnInit {
    */
   private viewSignature() {
     this.clientsService.getClientDocuments(this.clientViewData.id).subscribe((documents: any) => {
-      const viewSignatureDialogRef = this.dialog.open(ViewSignatureDialogComponent, {
+      const viewSignatureDialogRef = openDialog(this.dialog, ViewSignatureDialogComponent, {
         data: {
           documents: documents,
           id: this.clientViewData.id
@@ -343,7 +344,7 @@ export class ClientsViewComponent implements OnInit {
    * Uploads client signature
    */
   private uploadSignature() {
-    const uploadSignatureDialogRef = this.dialog.open(UploadSignatureDialogComponent);
+    const uploadSignatureDialogRef = openDialog(this.dialog, UploadSignatureDialogComponent);
     uploadSignatureDialogRef.afterClosed().subscribe((signature: File) => {
       if (signature) {
         this.clientsService.uploadClientSignatureImage(this.clientViewData.id, signature).subscribe(() => {
@@ -357,7 +358,7 @@ export class ClientsViewComponent implements OnInit {
    * Opens draw pad for client signature
    */
   private drawSignature() {
-    const drawSignatureDialogRef = this.dialog.open(DrawSignatureDialogComponent);
+    const drawSignatureDialogRef = openDialog(this.dialog, DrawSignatureDialogComponent);
     drawSignatureDialogRef.afterClosed().subscribe((signature: File) => {
       if (signature) {
         this.clientsService.uploadClientSignatureImage(this.clientViewData.id, signature).subscribe(() => {
@@ -372,7 +373,7 @@ export class ClientsViewComponent implements OnInit {
    */
   private deleteSignature() {
     this.clientsService.getClientDocuments(this.clientViewData.id).subscribe((documents: any) => {
-      const deleteSignatureDialogRef = this.dialog.open(DeleteSignatureDialogComponent, {
+      const deleteSignatureDialogRef = openDialog(this.dialog, DeleteSignatureDialogComponent, {
         data: documents
       });
       deleteSignatureDialogRef.afterClosed().subscribe((response: any) => {
@@ -394,7 +395,7 @@ export class ClientsViewComponent implements OnInit {
    * Captures clients profile image.
    */
   private captureProfileImage() {
-    const captureImageDialogRef = this.dialog.open(CaptureImageDialogComponent);
+    const captureImageDialogRef = openDialog(this.dialog, CaptureImageDialogComponent);
     captureImageDialogRef.afterClosed().subscribe((imageURL: string) => {
       if (imageURL) {
         this.clientsService.uploadCapturedClientProfileImage(this.clientViewData.id, imageURL).subscribe(() => {
@@ -408,7 +409,7 @@ export class ClientsViewComponent implements OnInit {
    * Uploads the clients image.
    */
   private uploadProfileImage() {
-    const uploadImageDialogRef = this.dialog.open(UploadImageDialogComponent);
+    const uploadImageDialogRef = openDialog(this.dialog, UploadImageDialogComponent);
     uploadImageDialogRef.afterClosed().subscribe((image: File) => {
       if (image) {
         this.clientsService.uploadClientProfileImage(this.clientViewData.id, image).subscribe(() => {
@@ -422,7 +423,7 @@ export class ClientsViewComponent implements OnInit {
    * Deletes the client image.
    */
   private deleteProfileImage() {
-    const deleteClientImageDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteClientImageDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `the profile image of ${this.clientViewData.displayName}` }
     });
     deleteClientImageDialogRef.afterClosed().subscribe((response: any) => {

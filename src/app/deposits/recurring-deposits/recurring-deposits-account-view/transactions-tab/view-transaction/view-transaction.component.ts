@@ -24,6 +24,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TransactionPaymentDetailComponent } from '../../../../../shared/transaction-payment-detail/transaction-payment-detail.component';
 import { DateFormatPipe } from '../../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Transaction Component.
@@ -76,7 +77,7 @@ export class ViewTransactionComponent {
    */
   undoTransaction() {
     const accountId = this.route.parent.snapshot.params['recurringDepositAccountId'];
-    const undoTransactionAccountDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
+    const undoTransactionAccountDialogRef = openDialog(this.dialog, RecurringDepositConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Undo Transaction'),
         dialogContext: this.translateService.instant(

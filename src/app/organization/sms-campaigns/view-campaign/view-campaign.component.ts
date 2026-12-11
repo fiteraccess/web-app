@@ -295,7 +295,7 @@ export class ViewCampaignComponent implements OnInit, OnDestroy {
    * Deletes the SMS Campaign.
    */
   deleteCampaign() {
-    const deleteSmsCampaignDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteSmsCampaignDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `sms campaing with id: ${this.smsCampaignData.id}` }
     });
     deleteSmsCampaignDialogRef.afterClosed().subscribe((response: any) => {

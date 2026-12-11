@@ -39,6 +39,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface Loan {
   id: number;
@@ -202,7 +203,7 @@ export class CouncilApprovalComponent {
   }
 
   approveLoan() {
-    const approveLoanDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const approveLoanDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.text.Council Approval'),
         dialogContext: this.translateService.instant('labels.dialogContext.Are you sure you want to Approve Loan')

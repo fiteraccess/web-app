@@ -63,6 +63,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProducts } from 'app/products/loan-products/loan-products';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
 import { SystemService } from 'app/system/system.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loans-view',
@@ -619,7 +620,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
    * Recover from guarantor action
    */
   private recoverFromGuarantor() {
-    const recoverFromGuarantorDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const recoverFromGuarantorDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Recover from Guarantor'),
         dialogContext: this.translateService.instant(
@@ -658,7 +659,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       this.undoWorkingCapitalChargeOff();
       return;
     }
-    const undoTransactionAccountDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const undoTransactionAccountDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Undo Transaction'),
         dialogContext:
@@ -693,11 +694,11 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
 
   /** Opens the Working Capital undo charge-off dialog and posts the command on confirmation. */
   private undoWorkingCapitalChargeOff(): void {
-    const dialogRef = this.dialog.open<
+    const dialogRef = openDialog<
       WorkingCapitalUndoChargeOffDialogComponent,
       unknown,
       WorkingCapitalUndoChargeOffDialogResult
-    >(WorkingCapitalUndoChargeOffDialogComponent);
+    >(this.dialog, WorkingCapitalUndoChargeOffDialogComponent);
     dialogRef
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -721,11 +722,11 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
    * @param fraud Target value of the fraud flag
    */
   private setWorkingCapitalFraud(fraud: boolean): void {
-    const dialogRef = this.dialog.open<
+    const dialogRef = openDialog<
       WorkingCapitalMarkAsFraudDialogComponent,
       WorkingCapitalMarkAsFraudDialogData,
       WorkingCapitalMarkAsFraudDialogResult
-    >(WorkingCapitalMarkAsFraudDialogComponent, { data: { fraud } });
+    >(this.dialog, WorkingCapitalMarkAsFraudDialogComponent, { data: { fraud } });
     dialogRef
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -799,7 +800,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
    * Delete loan Account
    */
   private deleteLoanAccount() {
-    const deleteGuarantorDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteGuarantorDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `with loan id: ${this.loanId}` }
     });
     deleteGuarantorDialogRef.afterClosed().subscribe((response: any) => {

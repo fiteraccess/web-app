@@ -30,6 +30,7 @@ import { LoanStatus } from 'app/loans/models/loan-status.model';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-originators-tab',
@@ -102,7 +103,7 @@ export class LoanOriginatorsTabComponent extends LoanAccountTabBaseComponent {
       console.error('Invalid loan ID or originator ID');
       return;
     }
-    const detachCodeDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const detachCodeDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Loan Originators'),
         dialogContext:

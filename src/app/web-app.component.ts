@@ -61,6 +61,8 @@ import localeNE from '@angular/common/locales/ne';
 import localePT from '@angular/common/locales/pt';
 import localeSW from '@angular/common/locales/sw';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
+import { normalizeServerUrls } from 'app/core/utils/server-url';
 
 registerLocaleData(localeAZ);
 registerLocaleData(localeCS);
@@ -248,7 +250,7 @@ export class WebAppComponent implements OnInit, OnDestroy {
     this.settingsService.setBusinessDate(this.dateUtils.formatDate(new Date(), SettingsService.businessDateFormat));
     // Set the server list from the env var FINERACT_API_URLS, but avoid overwriting "Add new server" user choice
     if (!this.settingsService.servers?.length) {
-      this.settingsService.setServers(environment.baseApiUrls.split(','));
+      this.settingsService.setServers(normalizeServerUrls(environment.baseApiUrls.split(',')));
     }
     // Set the Tenant Identifier(s) list from the env var
     if (!localStorage.getItem('mifosXTenantIdentifier')) {
@@ -271,7 +273,7 @@ export class WebAppComponent implements OnInit, OnDestroy {
           type: 'Session timeout',
           message: this.translateService.instant('labels.text.Session timed out')
         });
-        this.dialog.open(SessionTimeoutDialogComponent);
+        openDialog(this.dialog, SessionTimeoutDialogComponent);
         setTimeout(() => {
           this.logout();
         }, 1000);
@@ -342,8 +344,7 @@ export class WebAppComponent implements OnInit, OnDestroy {
    * this dialog.
    */
   confirmLogout() {
-    this.dialog
-      .open(LogoutDialogComponent)
+    openDialog(this.dialog, LogoutDialogComponent)
       .afterClosed()
       .pipe(take(1))
       .subscribe((confirmed: boolean) => {

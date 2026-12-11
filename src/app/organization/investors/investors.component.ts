@@ -34,6 +34,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-investors',
@@ -212,7 +213,7 @@ export class InvestorsComponent implements OnInit {
   }
 
   cancelPendingSale(transfer: any): void {
-    const deleteDataTableDialogRef = this.dialog.open(CancelDialogComponent, {
+    const deleteDataTableDialogRef = openDialog(this.dialog, CancelDialogComponent, {
       data: { cancelContext: `the Asset Transfer with the Owner External Id ${transfer.owner.externalId} ` }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {

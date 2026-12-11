@@ -411,7 +411,7 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
 
   addIncentive(incentives: UntypedFormArray) {
     const data = { ...this.getData('Incentive'), entityType: this.entityTypeData[0].id };
-    const dialogRef = this.dialog.open(DepositProductIncentiveFormDialogComponent, { data });
+    const dialogRef = openDialog(this.dialog, DepositProductIncentiveFormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         incentives.push(response.data);
@@ -439,7 +439,7 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
       ...this.getData('Incentive', incentives.at(incentiveIndex).value),
       layout: { addButtonText: 'Submit' }
     };
-    const dialogRef = this.dialog.open(DepositProductIncentiveFormDialogComponent, { data });
+    const dialogRef = openDialog(this.dialog, DepositProductIncentiveFormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         incentives.at(incentiveIndex).patchValue(response.data.value);
@@ -449,7 +449,7 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
   }
 
   delete(formArray: UntypedFormArray, index: number) {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.text.this') }
     });
     dialogRef.afterClosed().subscribe((response: any) => {

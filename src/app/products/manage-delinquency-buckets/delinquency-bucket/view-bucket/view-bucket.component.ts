@@ -15,6 +15,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DelinquencyBucketBaseComponent } from '../../delinquency-base.component';
 import { FormatNumberPipe } from '@pipes/format-number.pipe';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-view-bucket',
@@ -48,7 +49,7 @@ export class ViewBucketComponent extends DelinquencyBucketBaseComponent {
   }
 
   deleteDelinquencyBucket() {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.delinquencyBucketData.name }
     });
     dialogRef.afterClosed().subscribe((response: any) => {

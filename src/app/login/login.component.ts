@@ -33,6 +33,7 @@ import { ResetPasswordComponent } from './reset-password/reset-password.componen
 import { TwoFactorAuthenticationComponent } from './two-factor-authentication/two-factor-authentication.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { M3IconComponent } from '../shared/m3-ui/m3-icon/m3-icon.component';
+import { normalizeServerUrls } from 'app/core/utils/server-url';
 
 /**
  * Login component.
@@ -124,7 +125,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.settingsService.setTenantIdentifier('');
     this.settingsService.setTenantIdentifier(environment.fineractPlatformTenantId || 'default');
     this.settingsService.setTenantIdentifiers(environment.fineractPlatformTenantIds.split(','));
-    this.settingsService.setServers(environment.baseApiUrls.split(','));
+    // Only well-formed http(s) origins from the build-time list may become selectable servers.
+    this.settingsService.setServers(normalizeServerUrls(environment.baseApiUrls.split(',')));
     window.location.reload();
   }
 

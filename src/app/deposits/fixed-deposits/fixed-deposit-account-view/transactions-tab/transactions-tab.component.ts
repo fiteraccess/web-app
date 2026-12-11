@@ -41,6 +41,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { FixedDepositsService } from '../../fixed-deposits.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Transactions Tab Component.
@@ -213,7 +214,7 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   undoTransaction(transactionData: SavingsAccountTransaction): void {
-    const undoTransactionAccountDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const undoTransactionAccountDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Undo Transaction'),
         dialogContext: this.translateService.instant(

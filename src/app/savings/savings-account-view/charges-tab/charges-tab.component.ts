@@ -193,7 +193,7 @@ export class ChargesTabComponent implements OnInit {
    * @param {any} chargeId Charge Id
    */
   waiveCharge(chargeId: any) {
-    const waiveChargeDialogRef = this.dialog.open(WaiveChargeDialogComponent, { data: { id: chargeId } });
+    const waiveChargeDialogRef = openDialog(this.dialog, WaiveChargeDialogComponent, { data: { id: chargeId } });
     waiveChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.confirm) {
         this.savingsService
@@ -210,7 +210,9 @@ export class ChargesTabComponent implements OnInit {
    * @param {any} chargeId Charge Id
    */
   inactivateCharge(chargeId: any) {
-    const inactivateChargeDialogRef = this.dialog.open(InactivateChargeDialogComponent, { data: { id: chargeId } });
+    const inactivateChargeDialogRef = openDialog(this.dialog, InactivateChargeDialogComponent, {
+      data: { id: chargeId }
+    });
     inactivateChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.confirm) {
         this.savingsService
@@ -265,7 +267,7 @@ export class ChargesTabComponent implements OnInit {
    * @param {any} chargeId Charge Id
    */
   deleteCharge(chargeId: any) {
-    const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteChargeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `charge id:${chargeId}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {

@@ -170,7 +170,7 @@ export class ChargesTabComponent implements OnInit {
    * @param {any} chargeId Charge Id
    */
   waiveCharge(chargeId: any) {
-    const waiveChargeDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
+    const waiveChargeDialogRef = openDialog(this.dialog, RecurringDepositConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Waive Charge'),
         dialogContext:
@@ -232,7 +232,7 @@ export class ChargesTabComponent implements OnInit {
    * @param {any} chargeId Charge Id
    */
   deleteCharge(chargeId: any) {
-    const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteChargeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `charge id:${chargeId}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {

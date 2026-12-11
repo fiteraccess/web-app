@@ -680,7 +680,7 @@ export class LoansService {
   }
 
   getLoanDocuments(loanId: any): Observable<any> {
-    return this.http.get(`/loans/${loanId}/documents`);
+    return this.http.get(`/loans/${encodePathSegment(loanId)}/documents`);
   }
 
   downloadLoanDocument(parentEntityId: string, documentId: string) {
@@ -691,11 +691,11 @@ export class LoansService {
   }
 
   deleteLoanDocument(loanId: any, documentId: any): Observable<any> {
-    return this.http.delete(`/loans/${loanId}/documents/${documentId}`);
+    return this.http.delete(`/loans/${encodePathSegment(loanId)}/documents/${encodePathSegment(documentId)}`);
   }
 
   loadLoanDocument(loanId: any, data: any): Observable<any> {
-    return this.http.post(`/loans/${loanId}/documents`, data);
+    return this.http.post(`/loans/${encodePathSegment(loanId)}/documents`, data);
   }
 
   /**

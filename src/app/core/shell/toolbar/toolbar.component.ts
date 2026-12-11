@@ -54,6 +54,7 @@ import { ThemeToggleComponent } from '../../../shared/theme-toggle/theme-toggle.
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DocumentationLinksService } from 'app/shared/services/documentation-links.service';
 import { LogoutDialogComponent } from 'app/shared/logout-dialog/logout-dialog.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Toolbar component.
@@ -196,8 +197,7 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
    * the authenticated session.
    */
   confirmLogout() {
-    this.dialog
-      .open(LogoutDialogComponent)
+    openDialog(this.dialog, LogoutDialogComponent)
       .afterClosed()
       .pipe(take(1))
       .subscribe((confirmed: boolean) => {
@@ -306,7 +306,7 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
    * Open Configuration Wizard Dialog
    */
   openDialog() {
-    const configWizardRef = this.dialog.open(ConfigurationWizardComponent, {});
+    const configWizardRef = openDialog(this.dialog, ConfigurationWizardComponent, {});
 
     configWizardRef.afterClosed().subscribe((response: { show: number } | undefined) => {
       if (!response) {

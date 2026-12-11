@@ -248,7 +248,7 @@ export class LoanTrancheDetailsComponent extends LoanAccountTabBaseComponent imp
   }
 
   removeDisbursementDataEntry(index: any) {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `this` }
     });
     dialogRef.afterClosed().subscribe((response: any) => {

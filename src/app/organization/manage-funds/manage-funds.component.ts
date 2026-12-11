@@ -263,7 +263,7 @@ export class ManageFundsComponent implements OnInit, AfterViewInit {
    * Opens dialog if the user wants  to edit more funds.
    */
   openDialog() {
-    const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
+    const continueSetupDialogRef = openDialog(this.dialog, ContinueSetupDialogComponent, {
       data: {
         stepName: 'fund'
       }

@@ -121,7 +121,8 @@ function setupForProxy(proxyConfig) {
   let agent = null;
 
   if (proxyServer) {
-    console.log(`Using proxy server: ${proxyServer}`);
+    // The proxy URL can carry user:password credentials, so never write it to the console.
+    console.log('Using the proxy server configured in http_proxy/HTTP_PROXY.');
     agent = new HttpsProxyAgent(proxyServer);
     proxyConfig.forEach((entry) => {
       entry.agent = agent;

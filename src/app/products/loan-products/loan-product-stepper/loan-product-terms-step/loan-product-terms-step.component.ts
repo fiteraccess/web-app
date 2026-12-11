@@ -686,7 +686,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
   }
 
   deleteVariationsForBorrowerCycle(variationsForBorrowerCycleFormArray: UntypedFormArray, index: number) {
-    const deleteVariationsForBorrowerCycleDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteVariationsForBorrowerCycleDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `this` }
     });
     deleteVariationsForBorrowerCycleDialogRef.afterClosed().subscribe((response: any) => {

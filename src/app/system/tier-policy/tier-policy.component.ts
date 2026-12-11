@@ -40,6 +40,7 @@ import { TierPolicyService } from './tier-policy.service';
 /** Custom Models */
 import { KycTier, KYC_TIERS, formatKycTier } from '../../clients/kyc/kyc.model';
 import { TierBalanceCap, TierPolicy, TierTxLimit } from './tier-policy.model';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Tier Policy Component.
@@ -153,7 +154,7 @@ export class TierPolicyComponent implements OnInit {
       paymentTypes: this.paymentTypes,
       currencies: this.currencies
     };
-    const ref = this.dialog.open(TxLimitDialogComponent, { data });
+    const ref = openDialog(this.dialog, TxLimitDialogComponent, { data });
     ref.afterClosed().subscribe((result: TierTxLimit | undefined) => {
       if (result) {
         this.tierPolicyService.putTxLimit(result).subscribe((saved: TierTxLimit) => {
@@ -165,7 +166,7 @@ export class TierPolicyComponent implements OnInit {
 
   /** Opens the shared delete dialog for a tx-limit row. */
   deleteTxLimit(row: TierTxLimit) {
-    const ref = this.dialog.open(DeleteDialogComponent, {
+    const ref = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext:
           this.translateService.instant('labels.inputs.Payment Type') +
@@ -191,7 +192,7 @@ export class TierPolicyComponent implements OnInit {
       row,
       currencies: this.currencies
     };
-    const ref = this.dialog.open(BalanceCapDialogComponent, { data });
+    const ref = openDialog(this.dialog, BalanceCapDialogComponent, { data });
     ref.afterClosed().subscribe((result: TierBalanceCap | undefined) => {
       if (result) {
         this.tierPolicyService.putBalanceCap(result).subscribe((saved: TierBalanceCap) => {
@@ -203,7 +204,7 @@ export class TierPolicyComponent implements OnInit {
 
   /** Opens the shared delete dialog for a balance-cap row. */
   deleteBalanceCap(row: TierBalanceCap) {
-    const ref = this.dialog.open(DeleteDialogComponent, {
+    const ref = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: this.translateService.instant('labels.inputs.Balance Cap') + ' / ' + row.currencyCode
       }

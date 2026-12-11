@@ -45,6 +45,7 @@ import {
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-advance-payment-allocation-tab',
@@ -170,7 +171,7 @@ export class AdvancePaymentAllocationTabComponent implements OnInit {
       transaction = this.advancedCreditAllocation.transaction;
       transaction.credit = true;
     }
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext:
           this.translateService.instant('labels.dialogContext.the Transaction Type') + ' ' + transaction.value

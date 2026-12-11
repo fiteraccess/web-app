@@ -130,7 +130,9 @@ export class ViewChargeComponent {
    * Waive's the charge
    */
   waiveCharge() {
-    const waiveChargeDialogRef = this.dialog.open(WaiveChargeDialogComponent, { data: { id: this.chargeData.id } });
+    const waiveChargeDialogRef = openDialog(this.dialog, WaiveChargeDialogComponent, {
+      data: { id: this.chargeData.id }
+    });
     waiveChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.confirm) {
         this.savingsService
@@ -146,7 +148,7 @@ export class ViewChargeComponent {
    * Inactivate's the charge
    */
   inactivateCharge() {
-    const inactivateChargeDialogRef = this.dialog.open(InactivateChargeDialogComponent, {
+    const inactivateChargeDialogRef = openDialog(this.dialog, InactivateChargeDialogComponent, {
       data: { id: this.chargeData.id }
     });
     inactivateChargeDialogRef.afterClosed().subscribe((response: any) => {
@@ -201,7 +203,7 @@ export class ViewChargeComponent {
    * Deletes the charge
    */
   deleteCharge() {
-    const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteChargeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `charge id:${this.chargeData.id}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {

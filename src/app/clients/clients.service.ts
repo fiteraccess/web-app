@@ -249,14 +249,17 @@ export class ClientsService {
     formData.append('file', signature);
     formData.append('name', 'clientSignature');
     formData.append('description', 'Client signature');
-    return this.http.post(`/clients/${clientId}/documents`, formData);
+    return this.http.post(`/clients/${encodePathSegment(clientId)}/documents`, formData);
   }
 
   getClientSignatureImage(clientId: string, documentId: string | number | null | undefined) {
     if (!this.isValidDocumentId(documentId)) {
       return this.invalidDocumentIdError();
     }
-    return this.http.get(`/clients/${clientId}/documents/${documentId}/attachment`, { responseType: 'blob' });
+    return this.http.get(
+      `/clients/${encodePathSegment(clientId)}/documents/${encodePathSegment(documentId)}/attachment`,
+      { responseType: 'blob' }
+    );
   }
 
   getClientFamilyMembers(clientId: string) {
@@ -300,7 +303,7 @@ export class ClientsService {
   }
 
   getClientIdentificationDocuments(documentId: string) {
-    return this.http.get(`/client_identifiers/${documentId}/documents`);
+    return this.http.get(`/client_identifiers/${encodePathSegment(documentId)}/documents`);
   }
 
   downloadClientIdentificationDocument(parentEntityId: string, documentId: string) {
@@ -313,11 +316,11 @@ export class ClientsService {
   }
 
   uploadClientIdentifierDocument(identifierId: string, documentData: any) {
-    return this.http.post(`/client_identifiers/${identifierId}/documents`, documentData);
+    return this.http.post(`/client_identifiers/${encodePathSegment(identifierId)}/documents`, documentData);
   }
 
   getClientDocuments(clientId: string) {
-    return this.http.get(`/clients/${clientId}/documents`);
+    return this.http.get(`/clients/${encodePathSegment(clientId)}/documents`);
   }
 
   downloadClientDocument(parentEntityId: string, documentId: string | number | null | undefined) {
@@ -331,18 +334,18 @@ export class ClientsService {
   }
 
   uploadClientDocument(clientId: string, documentData: any) {
-    return this.http.post(`/clients/${clientId}/documents`, documentData);
+    return this.http.post(`/clients/${encodePathSegment(clientId)}/documents`, documentData);
   }
 
   getClientDocumentTemplate(clientId: string) {
-    return this.http.get(`/clients/${clientId}/documents/template`);
+    return this.http.get(`/clients/${encodePathSegment(clientId)}/documents/template`);
   }
 
   deleteClientDocument(parentEntityId: string, documentId: string | number | null | undefined) {
     if (!this.isValidDocumentId(documentId)) {
       return this.invalidDocumentIdError();
     }
-    return this.http.delete(`/clients/${parentEntityId}/documents/${documentId}`);
+    return this.http.delete(`/clients/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}`);
   }
 
   getClientNotes(clientId: string) {

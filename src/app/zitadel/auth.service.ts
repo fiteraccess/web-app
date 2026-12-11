@@ -12,6 +12,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { OAuthService } from 'angular-oauth2-oidc';
 
 import { environment } from '../../environments/environment';
+import { sanitizeForLog } from 'app/core/utils/log-sanitizer';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -101,7 +102,7 @@ export class AuthService {
           });
         }
       })
-      .catch((error) => console.error(`Error retrieving users: ${error}`));
+      .catch((error) => console.error(`Error retrieving users: ${sanitizeForLog(error)}`));
   }
 
   public createRole(roleKey: string, displayName: string, group: string) {

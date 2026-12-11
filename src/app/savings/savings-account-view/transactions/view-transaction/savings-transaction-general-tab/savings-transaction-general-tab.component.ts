@@ -21,6 +21,7 @@ import { TransactionPaymentDetailComponent } from '../../../../../shared/transac
 import { DateFormatPipe } from '../../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ledgerCorrectionsInFineract } from 'app/core/feature-gate/ledger-corrections';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-savings-transaction-general-tab',
@@ -66,7 +67,7 @@ export class SavingsTransactionGeneralTabComponent {
   }
 
   releaseAmount(): void {
-    const releaseAmountDialogRef = this.dialog.open(ReleaseAmountDialogComponent);
+    const releaseAmountDialogRef = openDialog(this.dialog, ReleaseAmountDialogComponent);
     releaseAmountDialogRef.afterClosed().subscribe((response: { confirm?: boolean; reason?: string } | undefined) => {
       if (response?.confirm) {
         const data = { reason: response.reason };
@@ -80,7 +81,7 @@ export class SavingsTransactionGeneralTabComponent {
   }
 
   undoTransaction(): void {
-    const undoTransactionAccountDialogRef = this.dialog.open(UndoTransactionDialogComponent);
+    const undoTransactionAccountDialogRef = openDialog(this.dialog, UndoTransactionDialogComponent);
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.confirm) {
         const locale = this.settingsService.language.code;

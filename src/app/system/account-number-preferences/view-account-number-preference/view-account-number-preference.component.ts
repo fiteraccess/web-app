@@ -19,6 +19,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Account Number Preference Component.
@@ -61,7 +62,7 @@ export class ViewAccountNumberPreferenceComponent {
    * Deletes the account number preference and redirects to account number preferences.
    */
   delete() {
-    const deleteAccountNumberPreferenceDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteAccountNumberPreferenceDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext:
           this.translateService.instant('labels.heading.Account Number Preferences') +

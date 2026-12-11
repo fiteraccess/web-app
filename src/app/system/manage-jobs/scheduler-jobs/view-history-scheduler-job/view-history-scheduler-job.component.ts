@@ -31,6 +31,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { DatetimeFormatPipe } from '../../../../pipes/datetime-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-view-history-scheduler-job',
@@ -137,7 +138,7 @@ export class ViewHistorySchedulerJobComponent implements OnInit {
    * @param version version Id.
    */
   openError(version: any) {
-    const openErrorLogDialog = this.dialog.open(ErrorDialogComponent, {
+    const openErrorLogDialog = openDialog(this.dialog, ErrorDialogComponent, {
       width: '400px',
       data: this.jobHistoryData.pageItems.filter((data: any) => data.version === version)[0].jobRunErrorLog
     });

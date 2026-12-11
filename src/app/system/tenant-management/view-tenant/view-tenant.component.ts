@@ -27,6 +27,7 @@ import { Tenant, TenantStatusCommand } from '../models/tenant.model';
 
 /** Shared Imports */
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** Which command leaves a tenant in which status. */
 const COMMAND_RESULT: Record<TenantStatusCommand, string> = {
@@ -97,7 +98,7 @@ export class ViewTenantComponent implements OnInit {
 
   changeStatus(command: TenantStatusCommand): void {
     const tenant = this.tenant();
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant(`labels.buttons.${this.commandLabel(command)}`),
         dialogContext: this.translateService.instant(`labels.dialogContext.${this.commandLabel(command)} tenant`, {
@@ -124,7 +125,7 @@ export class ViewTenantComponent implements OnInit {
    */
   delete(): void {
     const tenant = this.tenant();
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Delete'),
         dialogContext: this.translateService.instant('labels.dialogContext.Remove tenant', {

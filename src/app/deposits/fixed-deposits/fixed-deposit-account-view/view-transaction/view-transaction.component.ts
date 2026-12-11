@@ -20,6 +20,7 @@ import { TransactionPaymentDetailComponent } from '../../../../shared/transactio
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ledgerCorrectionsInFineract } from 'app/core/feature-gate/ledger-corrections';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Transaction Component.
@@ -74,7 +75,7 @@ export class ViewTransactionComponent {
   }
 
   undoTransaction(): void {
-    const undoTransactionAccountDialogRef = this.dialog.open(UndoTransactionDialogComponent);
+    const undoTransactionAccountDialogRef = openDialog(this.dialog, UndoTransactionDialogComponent);
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         const locale = this.settingsService.language.code;

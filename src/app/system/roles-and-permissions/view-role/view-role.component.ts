@@ -31,6 +31,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 /** Custom Service Zitadel */
 import { environment } from '../../../../environments/environment';
 import { AuthService } from 'app/zitadel/auth.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Role and Permissions Component
@@ -422,7 +423,7 @@ export class ViewRoleComponent implements OnInit {
    * Deletes the Role and redirects to Roles and Permissions.
    */
   deleteRole() {
-    const deleteRoleDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteRoleDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.inputs.Role') + ' ' + this.roleId }
     });
     deleteRoleDialogRef.afterClosed().subscribe((response: any) => {
@@ -442,7 +443,7 @@ export class ViewRoleComponent implements OnInit {
    * Enables the Role and redirects to Roles and Permissions.
    */
   enableRolesConfirmation() {
-    const enableRoleDialogRef = this.dialog.open(EnableDialogComponent, {
+    const enableRoleDialogRef = openDialog(this.dialog, EnableDialogComponent, {
       data: { enableContext: this.translateService.instant('labels.inputs.Role') + ' ' + this.roleId }
     });
     enableRoleDialogRef.afterClosed().subscribe((response: any) => {
@@ -459,7 +460,7 @@ export class ViewRoleComponent implements OnInit {
    * Disables the Role and redirects to Roles and Permissions.
    */
   disableRolesConfirmation() {
-    const deleteRoleDialogRef = this.dialog.open(DisableDialogComponent, {
+    const deleteRoleDialogRef = openDialog(this.dialog, DisableDialogComponent, {
       data: { disableContext: this.translateService.instant('labels.inputs.Role') + ' ' + this.roleId }
     });
     deleteRoleDialogRef.afterClosed().subscribe((response: any) => {

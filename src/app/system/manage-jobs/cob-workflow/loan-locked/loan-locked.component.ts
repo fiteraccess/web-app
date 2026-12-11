@@ -35,6 +35,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DatetimeFormatPipe } from '../../../../pipes/datetime-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-locked',
@@ -161,7 +162,7 @@ export class LoanLockedComponent implements OnInit {
   }
 
   showDetails(loan: any) {
-    this.dialog.open(ErrorDialogComponent, {
+    openDialog(this.dialog, ErrorDialogComponent, {
       width: '960px',
       height: '400px',
       data: '<pre><code>' + loan.stacktrace + '</code></pre>'

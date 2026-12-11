@@ -37,6 +37,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Approve shares component.
@@ -135,7 +136,7 @@ export class ApproveSharesComponent implements OnInit {
    * @param {any} id Share Id
    */
   approve(id: any) {
-    const approveSharesDialogRef = this.dialog.open(ApproveShareDialogComponent, {
+    const approveSharesDialogRef = openDialog(this.dialog, ApproveShareDialogComponent, {
       data: { shareId: id }
     });
     approveSharesDialogRef.afterClosed().subscribe((response: any) => {

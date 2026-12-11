@@ -29,6 +29,7 @@ import { FormatNumberPipe } from '@pipes/format-number.pipe';
 import { ProductsService } from 'app/products/products.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-near-breach-configuration',
@@ -105,7 +106,7 @@ export class NearBreachConfigurationComponent implements OnInit {
   }
 
   delete(item: NearBreach): void {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteDataTableDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: ` the item of ${item.id}` }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {

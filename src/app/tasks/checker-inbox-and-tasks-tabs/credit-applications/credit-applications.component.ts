@@ -55,6 +55,7 @@ import {
   MassRejectCreditApplicationsDialogComponent,
   MassRejectCreditApplicationsDialogData
 } from './mass-reject-credit-applications-dialog/mass-reject-credit-applications-dialog.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface OptionItem {
   id?: number | string;
@@ -311,7 +312,7 @@ export class CreditApplicationsComponent implements OnInit {
     }
 
     this.confirmingRejection = true;
-    const dialogRef = this.dialog.open(MassRejectCreditApplicationsDialogComponent, {
+    const dialogRef = openDialog(this.dialog, MassRejectCreditApplicationsDialogComponent, {
       data: {
         selectedCount: this.selectedApplicationIds.size,
         rejectedOnDate: this.settingsService.businessDate || new Date()

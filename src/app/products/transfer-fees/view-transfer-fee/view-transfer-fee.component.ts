@@ -32,6 +32,7 @@ import {
   TransferFee,
   TransferFeeOption
 } from '../models/transfer-fee.model';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface DeleteDialogResult {
   delete?: boolean;
@@ -82,7 +83,7 @@ export class ViewTransferFeeComponent {
       return;
     }
 
-    const deleteTransferFeeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteTransferFeeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `${this.transferFeeData.id}` }
     });
     deleteTransferFeeDialogRef.afterClosed().subscribe((response: DeleteDialogResult | undefined) => {

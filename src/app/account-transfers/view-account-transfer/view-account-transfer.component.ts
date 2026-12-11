@@ -22,6 +22,7 @@ import { AccountTransfersService } from '../account-transfers.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { TranslateService } from '@ngx-translate/core';
 import { ledgerCorrectionsInFineract } from 'app/core/feature-gate/ledger-corrections';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-view-account-transfer',
@@ -72,7 +73,7 @@ export class ViewAccountTransferComponent {
   }
 
   undoTransfer(): void {
-    const undoAccountTransferDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const undoAccountTransferDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.undo_account_transfer'),
         dialogContext: this.translateService.instant('labels.dialogContext.undo_account_transfer')

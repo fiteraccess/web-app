@@ -34,6 +34,7 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 import { NextStepDialogComponent } from '../../configuration-wizard/next-step-dialog/next-step-dialog.component';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** Recurrence default value. */
 const recurrenceDefaultValue = 'FREQ=WEEKLY;INTERVAL=1;BYDAY=';
@@ -220,7 +221,7 @@ export class WorkingDaysComponent implements OnInit, AfterViewInit {
    * Next Step (System) Dialog Configuration Wizard.
    */
   openNextStepDialog() {
-    const nextStepDialogRef = this.dialog.open(NextStepDialogComponent, {
+    const nextStepDialogRef = openDialog(this.dialog, NextStepDialogComponent, {
       data: {
         nextStepName: 'Setup System',
         previousStepName: 'Organization',

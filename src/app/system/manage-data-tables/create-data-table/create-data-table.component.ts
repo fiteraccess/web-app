@@ -57,6 +57,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Create Data Table Component.
@@ -210,7 +211,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
     this.dataForDialog.isColumnUnique = undefined;
     this.dataForDialog.isColumnIndexed = undefined;
     this.dataForDialog.type = 'new';
-    const addColumnDialogRef = this.dialog.open(ColumnDialogComponent, {
+    const addColumnDialogRef = openDialog(this.dialog, ColumnDialogComponent, {
       data: this.dataForDialog,
       height: '450px',
       width: '400px'
@@ -245,7 +246,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
     this.dataForDialog.columnLength = column.columnLength;
     this.dataForDialog.columnCode = column.columnCode;
     this.dataForDialog.type = column.type;
-    const editColumnDialogRef = this.dialog.open(ColumnDialogComponent, {
+    const editColumnDialogRef = openDialog(this.dialog, ColumnDialogComponent, {
       data: this.dataForDialog,
       height: '450px',
       width: '400px'
@@ -272,7 +273,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
    * @param {any} column Column.
    */
   deleteColumn(column: any) {
-    const deleteColumnDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteColumnDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.inputs.Column') + ' ' + column.name }
     });
     deleteColumnDialogRef.afterClosed().subscribe((response: any) => {
@@ -370,7 +371,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
    * Opens dialog if the user wants to create more datatables Configuration Wizard.
    */
   openDialog() {
-    const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
+    const continueSetupDialogRef = openDialog(this.dialog, ContinueSetupDialogComponent, {
       data: {
         stepName: 'data table'
       }

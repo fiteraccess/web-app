@@ -28,6 +28,7 @@ import { ClosingSummaryComponent } from './closing-summary.component';
 import { ClosingConfirmDialogComponent } from './closing-confirm-dialog.component';
 import { ClosingChecksDialogComponent } from './closing-checks-dialog.component';
 import { closingError } from './end-of-day-closing-error';
+import { openDialog } from 'app/core/utils/dialogs';
 interface CurrencyForm {
   currency: ClosingCurrency;
   quantities: FormControl<number>[];
@@ -190,15 +191,14 @@ export class EndOfDayClosingComponent implements OnInit {
       )
       .subscribe({
         next: (checks) => {
-          this.dialog
-            .open(ClosingChecksDialogComponent, {
-              width: '960px',
-              maxWidth: '96vw',
-              data: {
-                checks,
-                selected: this.selected.filter((c) => checks.some((e) => e.id === c.id && e.source === c.source))
-              }
-            })
+          openDialog(this.dialog, ClosingChecksDialogComponent, {
+            width: '960px',
+            maxWidth: '96vw',
+            data: {
+              checks,
+              selected: this.selected.filter((c) => checks.some((e) => e.id === c.id && e.source === c.source))
+            }
+          })
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((selected: ClosingCheck[] | null) => {
@@ -249,12 +249,11 @@ export class EndOfDayClosingComponent implements OnInit {
       .subscribe({
         next: (preview) => {
           this.confirming = true;
-          this.dialog
-            .open(ClosingConfirmDialogComponent, {
-              width: '720px',
-              maxWidth: '96vw',
-              data: { request: declaration, preview }
-            })
+          openDialog(this.dialog, ClosingConfirmDialogComponent, {
+            width: '720px',
+            maxWidth: '96vw',
+            data: { request: declaration, preview }
+          })
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((result: ClosingRecord | null) => {

@@ -64,6 +64,7 @@ import { downloadBlob } from 'app/core/utils/file-download.utils';
 import { SettingsService } from 'app/settings/settings.service';
 import { AlertService } from 'app/core/alert/alert.service';
 import { sanitizeForLog } from 'app/core/utils/log-sanitizer';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** How much of a sheet fits legibly on a card before it stops being a glance and starts being noise. */
 const THUMBNAIL_ROWS = 5;
@@ -238,7 +239,7 @@ export class IdentitiesTabComponent implements OnDestroy {
       { label: this.translateService.instant('labels.catalogs.Inactive'), value: 'Inactive' }
     ];
 
-    const dialogRef = this.dialog.open(UploadDocumentDialogComponent, {
+    const dialogRef = openDialog(this.dialog, UploadDocumentDialogComponent, {
       data: {
         documentIdentifier: true,
         allowedDocumentTypes: translatedDocTypes,
@@ -332,7 +333,7 @@ export class IdentitiesTabComponent implements OnDestroy {
       { label: this.translateService.instant('labels.catalogs.Inactive'), value: 'Inactive' }
     ];
 
-    const dialogRef = this.dialog.open(UploadDocumentDialogComponent, {
+    const dialogRef = openDialog(this.dialog, UploadDocumentDialogComponent, {
       data: {
         documentIdentifier: true,
         editIdentifier: true,
@@ -400,7 +401,7 @@ export class IdentitiesTabComponent implements OnDestroy {
    * @param {number} index Index
    */
   deleteIdentifier(clientId: string, identifierId: string, index: number) {
-    const deleteIdentifierDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteIdentifierDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `${this.translateService.instant('labels.heading.identifier id')} : ${identifierId}` }
     });
     deleteIdentifierDialogRef.afterClosed().subscribe((response: any) => {
@@ -512,7 +513,7 @@ export class IdentitiesTabComponent implements OnDestroy {
       // Back inside Angular's zone: see loadSpreadsheetPreview. A dialog opened outside it is
       // attached but never change-detected, so it renders nothing at all.
       this.ngZone.run(() =>
-        this.dialog.open(SpreadsheetPreviewDialogComponent, {
+        openDialog(this.dialog, SpreadsheetPreviewDialogComponent, {
           data: { name: document.fileName || document.name, preview },
           width: '56rem',
           maxWidth: '95vw'

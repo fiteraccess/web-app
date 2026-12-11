@@ -36,6 +36,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Lists all the standing intructions of particular ID
@@ -177,7 +178,7 @@ export class ListStandingInstructionsComponent {
 
   /** Deletes selected Standing Instruction */
   deleteStandingInstruction(instructionId: any) {
-    const deleteStandingInstructionDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteStandingInstructionDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `standing instruction id: ${instructionId}` }
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {

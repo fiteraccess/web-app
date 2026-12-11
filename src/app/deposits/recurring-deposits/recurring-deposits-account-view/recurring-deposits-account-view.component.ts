@@ -41,6 +41,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * RecurringDeposits Account View Component
@@ -247,7 +248,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * Deletes Recurring Deposits Account.
    */
   private deleteRecurringDepositsAccount() {
-    const deleteRecurringDepositsAccountDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteRecurringDepositsAccountDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `Recurring deposit account with id: ${this.recurringDepositsAccountData.id}` }
     });
     deleteRecurringDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
@@ -265,7 +266,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * Calculates savings account's interest
    */
   private calculateInterest() {
-    const calculateInterestAccountDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
+    const calculateInterestAccountDialogRef = openDialog(this.dialog, RecurringDepositConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Calculate Interest'),
         dialogContext: this.translateService.instant(
@@ -288,7 +289,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * Posts savings account's interest
    */
   private postInterest() {
-    const postInterestAccountDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
+    const postInterestAccountDialogRef = openDialog(this.dialog, RecurringDepositConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Post Interest'),
         dialogContext: this.translateService.instant('labels.text.Are you sure you want to post interest') + ' ?'
@@ -310,7 +311,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * Recurring deposits endpoint is not supported so using Savings endpoint.
    */
   private enableWithHoldTax() {
-    const deleteSavingsAccountDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
+    const deleteSavingsAccountDialogRef = openDialog(this.dialog, RecurringDepositConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Enable Withhold Tax'),
         dialogContext: this.translateService.instant('labels.dialogContext.Enable withhold tax for this account ?')
@@ -334,7 +335,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
    * Recurring deposits endpoint is not supported so using Savings endpoint.
    */
   private disableWithHoldTax() {
-    const disableWithHoldTaxDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
+    const disableWithHoldTaxDialogRef = openDialog(this.dialog, RecurringDepositConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Disable Withhold Tax'),
         dialogContext: this.translateService.instant('labels.dialogContext.Disable withhold tax for this account ?')

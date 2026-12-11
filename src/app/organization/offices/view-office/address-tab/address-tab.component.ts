@@ -180,7 +180,7 @@ export class AddressTabComponent implements OnInit {
       formfields: this.getAddressFormFields(),
       layout: { addButtonText: this.translateService.instant('labels.buttons.Submit') }
     };
-    const addAddressDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const addAddressDialogRef = openDialog(this.dialog, FormDialogComponent, { data });
     this.setupPostalCodeLookup(addAddressDialogRef);
     addAddressDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
@@ -236,7 +236,7 @@ export class AddressTabComponent implements OnInit {
       return;
     }
 
-    const deleteAddressDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteAddressDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.heading.Address') }
     });
     deleteAddressDialogRef.afterClosed().subscribe((response: any) => {

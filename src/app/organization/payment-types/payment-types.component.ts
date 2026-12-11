@@ -36,6 +36,7 @@ import { DeleteDialogComponent } from '../../shared/delete-dialog/delete-dialog.
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Payment Types component.
@@ -131,7 +132,7 @@ export class PaymentTypesComponent implements OnInit {
    * @param {string} paymentTypeId Payment Type ID of payment type to be deleted.
    */
   deletePaymentType(paymentTypeId: string) {
-    const deletePaymentTypeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deletePaymentTypeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `payment type ${paymentTypeId}` }
     });
     deletePaymentTypeDialogRef.afterClosed().subscribe((response: any) => {

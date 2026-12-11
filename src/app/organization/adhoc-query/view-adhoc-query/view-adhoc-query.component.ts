@@ -20,6 +20,7 @@ import { OrganizationService } from 'app/organization/organization.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Adhoc Query Component.
@@ -66,7 +67,7 @@ export class ViewAdhocQueryComponent {
    * Deletes the adhoc query and redirects to adhoc queries.
    */
   deleteAdhocQuery() {
-    const deleteAdhocQueryDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteAdhocQueryDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `adhoc query ${this.adhocQueryData.id}` }
     });
     deleteAdhocQueryDialogRef.afterClosed().subscribe((response: any) => {

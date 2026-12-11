@@ -56,6 +56,7 @@ import {
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
 import { findActiveBreachDisable } from '../breach-evaluation';
 import { resolveBreachActionErrorMessage } from '../breach-action-error.helper';
+import { openDialog } from 'app/core/utils/dialogs';
 
 type Severity = 'mild' | 'moderate' | 'severe';
 
@@ -340,7 +341,7 @@ export class LoanBreachScheduleTabComponent extends LoanProductBaseComponent imp
   }
 
   openResetDialog(): void {
-    const dialogRef = this.dialog.open(LoanBreachActionResetDialogComponent, {
+    const dialogRef = openDialog(this.dialog, LoanBreachActionResetDialogComponent, {
       data: { action: 'reset' }
     });
     dialogRef.afterClosed().subscribe((response: { data: any }) => {
@@ -354,7 +355,7 @@ export class LoanBreachScheduleTabComponent extends LoanProductBaseComponent imp
   }
 
   openUndoResetDialog(): void {
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Undo Reset'),
         dialogContext: this.translateService.instant(

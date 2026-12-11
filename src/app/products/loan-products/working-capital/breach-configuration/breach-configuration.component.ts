@@ -30,6 +30,7 @@ import { FormatNumberPipe } from '@pipes/format-number.pipe';
 import { ProductsService } from 'app/products/products.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-breach-configuration',
@@ -112,7 +113,7 @@ export class BreachConfigurationComponent implements OnInit {
   }
 
   delete(item: Breach): void {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteDataTableDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: ` the item of ${item.id}` }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {

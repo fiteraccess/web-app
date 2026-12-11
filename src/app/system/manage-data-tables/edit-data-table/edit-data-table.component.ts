@@ -42,6 +42,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Edit Data Table Component.
@@ -278,7 +279,7 @@ export class EditDataTableComponent implements OnInit {
     this.dataForDialog.columnLength = undefined;
     this.dataForDialog.columnCode = undefined;
     this.dataForDialog.type = 'new';
-    const addColumnDialogRef = this.dialog.open(ColumnDialogComponent, {
+    const addColumnDialogRef = openDialog(this.dialog, ColumnDialogComponent, {
       data: this.dataForDialog,
       height: '450px',
       width: '400px'
@@ -339,7 +340,7 @@ export class EditDataTableComponent implements OnInit {
     this.dataForDialog.columnLength = column.columnLength;
     this.dataForDialog.columnCode = column.columnCode;
     this.dataForDialog.type = column.type;
-    const editColumnDialogRef = this.dialog.open(ColumnDialogComponent, {
+    const editColumnDialogRef = openDialog(this.dialog, ColumnDialogComponent, {
       data: this.dataForDialog,
       height: '450px',
       width: '400px'
@@ -417,7 +418,7 @@ export class EditDataTableComponent implements OnInit {
    * @param {any} column Column.
    */
   deleteColumn(column: any) {
-    const deleteColumnDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteColumnDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.inputs.Column') + ' ' + column.columnName }
     });
     deleteColumnDialogRef.afterClosed().subscribe((response: any) => {

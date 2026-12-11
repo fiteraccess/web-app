@@ -17,6 +17,7 @@ import {
   RestrictionReasonRuling,
   UploadedDocument
 } from './restriction-reason.model';
+import { encodePathSegment } from 'app/core/utils/api-path';
 
 /**
  * Account-restriction reads served by the proxy. URLs start with `/access/` so the api-prefix
@@ -45,12 +46,15 @@ export class RestrictionsService {
     formData.append('name', file.name);
     formData.append('file', file);
     formData.append('documentType', documentType);
-    return this.http.post<UploadedDocument>(`/access/api/v1/accounts/${accountNumber}/documents`, formData);
+    return this.http.post<UploadedDocument>(
+      `/access/api/v1/accounts/${encodePathSegment(accountNumber)}/documents`,
+      formData
+    );
   }
 
   /** The customer's documents, addressed by account so no caller needs the Fineract client id. */
   listDocuments(accountNumber: string): Observable<CustomerDocument[]> {
-    return this.http.get<CustomerDocument[]>(`/access/api/v1/accounts/${accountNumber}/documents`);
+    return this.http.get<CustomerDocument[]>(`/access/api/v1/accounts/${encodePathSegment(accountNumber)}/documents`);
   }
 
   /**

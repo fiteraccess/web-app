@@ -20,6 +20,7 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
 import { InputPositiveIntegerComponent } from 'app/shared/input-positive-integer/input-positive-integer.component';
 import { positiveIntegerValidator } from 'app/shared/validators/positive-integer.validator';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-reaging',
@@ -140,7 +141,7 @@ export class LoanReagingComponent extends LoanAccountActionsBaseComponent implem
           return;
         }
 
-        this.dialog.open(ReAgePreviewDialogComponent, {
+        openDialog(this.dialog, ReAgePreviewDialogComponent, {
           data: {
             repaymentSchedule: response,
             currencyCode: currencyCode

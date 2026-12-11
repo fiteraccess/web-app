@@ -355,7 +355,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
    * Deletes all rows of the given multi row data table.
    */
   delete() {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteDataTableDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: `${this.translateService.instant('labels.text.the contents of')} ${this.formatTabLabel(
           this.datatableName
@@ -377,7 +377,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
    * Deletes all rows of the given multi row data table.
    */
   deleteSelected() {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteDataTableDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: `${this.translateService.instant('labels.text.the')} ${
           this.selection.selected.length

@@ -39,6 +39,7 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Create Report Component.
@@ -174,7 +175,7 @@ export class CreateReportComponent implements OnInit {
   addReportParameter() {
     this.dataForDialog.parameterName = undefined;
     this.dataForDialog.reportParameterName = undefined;
-    const addReportParameterDialogRef = this.dialog.open(ReportParameterDialogComponent, {
+    const addReportParameterDialogRef = openDialog(this.dialog, ReportParameterDialogComponent, {
       data: { ...this.dataForDialog, layout: { addButtonText: 'Add' } },
       width: '25rem'
     });
@@ -200,7 +201,7 @@ export class CreateReportComponent implements OnInit {
   editReportParameter(reportParameter: any) {
     this.dataForDialog.parameterName = reportParameter.parameterId;
     this.dataForDialog.reportParameterName = reportParameter.reportParameterName;
-    const editReportParameterDialogRef = this.dialog.open(ReportParameterDialogComponent, {
+    const editReportParameterDialogRef = openDialog(this.dialog, ReportParameterDialogComponent, {
       data: this.dataForDialog
     });
     editReportParameterDialogRef.afterClosed().subscribe((response: any) => {
@@ -223,7 +224,7 @@ export class CreateReportComponent implements OnInit {
    * @param {any} reportParameter Report Parameter.
    */
   deleteReportParameter(reportParameter: any) {
-    const deleteReportDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteReportDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext:
           this.translateServices.instant('labels.heading.Report Parameter') + ' ' + reportParameter.parameterName

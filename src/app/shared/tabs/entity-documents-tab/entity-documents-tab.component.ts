@@ -43,6 +43,7 @@ import { Observable, firstValueFrom, throwError } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** How much of a sheet fits legibly on a card before it stops being a glance and starts being noise. */
 const THUMBNAIL_ROWS = 5;
@@ -117,7 +118,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
   }
 
   uploadDocument(): void {
-    const uploadDocumentDialogRef = this.dialog.open(UploadDocumentDialogComponent, {
+    const uploadDocumentDialogRef = openDialog(this.dialog, UploadDocumentDialogComponent, {
       data: { documentIdentifier: false, entityType: '', documentTypes: this.documentTypes },
       width: '33rem'
     });
@@ -158,7 +159,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
     if (!this.isValidDocumentId(documentId)) {
       return;
     }
-    const deleteDocumentDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteDocumentDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `Document: ${name}` }
     });
     deleteDocumentDialogRef.afterClosed().subscribe((response: any) => {
@@ -279,7 +280,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
       // Back inside Angular's zone: see loadSpreadsheetPreview. A dialog opened outside it is
       // attached but never change-detected, so it renders nothing at all.
       this.ngZone.run(() =>
-        this.dialog.open(SpreadsheetPreviewDialogComponent, {
+        openDialog(this.dialog, SpreadsheetPreviewDialogComponent, {
           data: { name: document.fileName || document.name, preview },
           width: '56rem',
           maxWidth: '95vw'

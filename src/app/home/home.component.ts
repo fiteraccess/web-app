@@ -44,6 +44,7 @@ import { MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatCardImage } fr
 import { MatAutocompleteTrigger, MatAutocomplete, MatOption } from '@angular/material/autocomplete';
 import { AsyncPipe } from '@angular/common';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Home component.
@@ -115,7 +116,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
     this.allActivities = this.getPermittedActivities();
     this.setFilteredActivities();
     if (!this.authenticationService.hasDialogBeenShown()) {
-      this.dialog.open(WarningDialogComponent);
+      openDialog(this.dialog, WarningDialogComponent);
       this.authenticationService.showDialog();
     }
   }
@@ -227,7 +228,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
    * Next Step (Organization) Dialog Configuration Wizard.
    */
   openNextStepDialog() {
-    const nextStepDialogRef = this.dialog.open(NextStepDialogComponent, {
+    const nextStepDialogRef = openDialog(this.dialog, NextStepDialogComponent, {
       data: {
         nextStepName: 'Setup Organization',
         previousStepName: 'Home Tour',

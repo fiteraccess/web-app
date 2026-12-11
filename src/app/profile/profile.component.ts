@@ -30,6 +30,7 @@ import { ChangePasswordDialogComponent } from 'app/shared/change-password-dialog
 import { SettingsService } from 'app/settings/settings.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Profile Component.
@@ -93,7 +94,7 @@ export class ProfileComponent implements OnInit {
    * Change Password of the user.
    */
   changeUserPassword() {
-    const changeUserPasswordDialogRef = this.dialog.open(ChangePasswordDialogComponent, {
+    const changeUserPasswordDialogRef = openDialog(this.dialog, ChangePasswordDialogComponent, {
       width: '400px',
       height: '300px'
     });

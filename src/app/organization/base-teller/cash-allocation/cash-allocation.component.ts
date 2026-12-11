@@ -36,6 +36,7 @@ import {
   FineractId
 } from '../base-teller.service';
 import { CashAllocationConfirmDialogComponent } from './cash-allocation-confirm-dialog.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 type DenominationGroup = FormGroup<{
   denominationId: FormControl<string>;
@@ -341,12 +342,11 @@ export class CashAllocationComponent implements OnInit {
   }
 
   private openConfirmation(preview: CashAllocationPreview, request: CashAllocationRequest): void {
-    this.dialog
-      .open(CashAllocationConfirmDialogComponent, {
-        data: preview,
-        disableClose: true,
-        width: '560px'
-      })
+    openDialog(this.dialog, CashAllocationConfirmDialogComponent, {
+      data: preview,
+      disableClose: true,
+      width: '560px'
+    })
       .afterClosed()
       .subscribe((confirmed: boolean) => {
         if (confirmed) {

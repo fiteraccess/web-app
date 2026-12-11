@@ -33,6 +33,7 @@ import { EditGuarantorDialogComponent } from 'app/loans/custom-dialog/edit-guara
 import { AccountsFilterPipe } from '../../../pipes/accounts-filter.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Guarantors tab of the loan account view.
@@ -124,7 +125,7 @@ export class LoanGuarantorsTabComponent implements OnInit {
   }
 
   deleteGuarantor(id: any) {
-    const deleteGuarantorDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteGuarantorDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: `${this.translateService.instant('labels.inputs.Guarantor')} ${this.translateService.instant('labels.inputs.ID')}: ${id}`
       }
@@ -139,7 +140,7 @@ export class LoanGuarantorsTabComponent implements OnInit {
   }
 
   viewGuarantorDetails(guarantorData: any) {
-    this.dialog.open(LoansAccountViewGuarantorDetailsDialogComponent, {
+    openDialog(this.dialog, LoansAccountViewGuarantorDetailsDialogComponent, {
       data: {
         guarantorData: guarantorData,
         loanData: { ...this.loanDetails, delinquent: this.delinquent ?? this.loanDetails.delinquent }
@@ -149,7 +150,7 @@ export class LoanGuarantorsTabComponent implements OnInit {
 
   editGuarantor(guarantorData: any) {
     this.loansService.getGuarantorTemplate(this.loanId).subscribe((templateData: any) => {
-      const editDialogRef = this.dialog.open(EditGuarantorDialogComponent, {
+      const editDialogRef = openDialog(this.dialog, EditGuarantorDialogComponent, {
         data: {
           guarantorData: guarantorData,
           relationTypes: templateData.allowedClientRelationshipTypes

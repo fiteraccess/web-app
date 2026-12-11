@@ -45,6 +45,7 @@ import { AsyncPipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatGridList, MatGridTile } from '@angular/material/grid-list';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Manage Currencies component.
@@ -189,7 +190,7 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
   deleteCurrency(currencyCode: string, index: number) {
     const selectedCurrencyCodes: any[] = this.selectedCurrencies.map((currency) => currency.code);
     selectedCurrencyCodes.splice(index, 1);
-    const deleteCurrencyDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteCurrencyDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `currency: ${currencyCode}` }
     });
     deleteCurrencyDialogRef.afterClosed().subscribe((response: any) => {
@@ -235,7 +236,7 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
   }
 
   openDialog() {
-    const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
+    const continueSetupDialogRef = openDialog(this.dialog, ContinueSetupDialogComponent, {
       data: {
         stepName: 'currency'
       }

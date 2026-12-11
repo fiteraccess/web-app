@@ -61,6 +61,7 @@ import {
 import { resolveBreachErrorKey } from '../breach-error-messages';
 import { findActiveBreachDisable } from '../breach-evaluation';
 import { resolveBreachActionErrorMessage } from '../breach-action-error.helper';
+import { openDialog } from 'app/core/utils/dialogs';
 
 type BreachActionStatus = 'active' | 'scheduled' | 'expired';
 type BreachActionFilter = 'all' | BreachActionStatus;
@@ -381,7 +382,7 @@ export class LoanBreachActionsTabComponent extends LoanProductBaseComponent impl
 
   createBreachActionPause(): void {
     const action = 'pause';
-    const dialogRef = this.dialog.open(LoanDelinquencyActionDialogComponent, {
+    const dialogRef = openDialog(this.dialog, LoanDelinquencyActionDialogComponent, {
       data: { action }
     });
     dialogRef.afterClosed().subscribe((response: { data: any }) => {
@@ -395,7 +396,7 @@ export class LoanBreachActionsTabComponent extends LoanProductBaseComponent impl
   }
 
   createBreachActionReset(): void {
-    const dialogRef = this.dialog.open(LoanBreachActionResetDialogComponent, {
+    const dialogRef = openDialog(this.dialog, LoanBreachActionResetDialogComponent, {
       data: { action: 'reset' }
     });
     dialogRef.afterClosed().subscribe((response: { data: any }) => {
@@ -406,7 +407,7 @@ export class LoanBreachActionsTabComponent extends LoanProductBaseComponent impl
   }
 
   resumeBreachAction(): void {
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.buttons.Resume Breach'),
         dialogContext: this.translateService.instant(
@@ -492,13 +493,13 @@ export class LoanBreachActionsTabComponent extends LoanProductBaseComponent impl
   toggleBreachEvaluation(): void {
     const action: 'disable' | 'enable' = this.breachEvaluationDisabled() ? 'enable' : 'disable';
     const businessDate = this.settingsService.businessDate;
-    this.dialog
-      .open<BreachToggleDialogComponent, BreachToggleDialogData, BreachToggleDialogResult>(
-        BreachToggleDialogComponent,
-        {
-          data: { action, businessDate }
-        }
-      )
+    openDialog<BreachToggleDialogComponent, BreachToggleDialogData, BreachToggleDialogResult>(
+      this.dialog,
+      BreachToggleDialogComponent,
+      {
+        data: { action, businessDate }
+      }
+    )
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {

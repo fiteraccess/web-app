@@ -508,7 +508,7 @@ export class SavingsService {
    * @returns {Observable<any>} Savings data.
    */
   getSavingsDocuments(savingAccountId: any): Observable<any> {
-    return this.http.get(`/savings/${savingAccountId}/documents`);
+    return this.http.get(`/savings/${encodePathSegment(savingAccountId)}/documents`);
   }
 
   downloadSavingsDocument(parentEntityId: string, documentId: string) {
@@ -519,10 +519,12 @@ export class SavingsService {
   }
 
   deleteSavingsDocument(savingAccountId: any, documentId: any): Observable<any> {
-    return this.http.delete(`/savings/${savingAccountId}/documents/${documentId}`);
+    return this.http.delete(
+      `/savings/${encodePathSegment(savingAccountId)}/documents/${encodePathSegment(documentId)}`
+    );
   }
 
   loadSavingsDocument(savingAccountId: any, data: any): Observable<any> {
-    return this.http.post(`/savings/${savingAccountId}/documents`, data);
+    return this.http.post(`/savings/${encodePathSegment(savingAccountId)}/documents`, data);
   }
 }

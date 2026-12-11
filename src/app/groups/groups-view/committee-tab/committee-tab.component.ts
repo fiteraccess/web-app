@@ -30,6 +30,7 @@ import { UnassignRoleDialogComponent } from '../custom-dialogs/unassign-role-dia
 import { GroupsService } from 'app/groups/groups.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Groups Committee Tab Component
@@ -95,7 +96,7 @@ export class CommitteeTabComponent {
    * @param {any} roleId Role Id
    */
   unassignRole(clientId: any, roleId: any) {
-    const unAssignRoleDialogRef = this.dialog.open(UnassignRoleDialogComponent, {
+    const unAssignRoleDialogRef = openDialog(this.dialog, UnassignRoleDialogComponent, {
       data: { id: clientId }
     });
     unAssignRoleDialogRef.afterClosed().subscribe((response: { confirm: any }) => {

@@ -25,6 +25,7 @@ import { OpsConfirmDialogComponent, OpsConfirmData } from './confirm-dialog/ops-
 /** Custom Models */
 import { SettlementBatch } from './ops-health.model';
 import { naira } from './ops-health-presentation';
+import { openDialog } from 'app/core/utils/dialogs';
 
 export type RecoveryAction = 'RESEND_SETTLE_COMPLETE' | 'RESCHEDULE_BATCH' | 'RESEND_EOC_COMPLETE';
 
@@ -90,10 +91,9 @@ export class OpsRecovery {
     if (this.inFlight().has(key)) {
       return;
     }
-    this.dialog
-      .open<OpsConfirmDialogComponent, OpsConfirmData, boolean>(OpsConfirmDialogComponent, {
-        data: { heading: recovery.heading, message: recovery.message }
-      })
+    openDialog<OpsConfirmDialogComponent, OpsConfirmData, boolean>(this.dialog, OpsConfirmDialogComponent, {
+      data: { heading: recovery.heading, message: recovery.message }
+    })
       .afterClosed()
       .pipe(filter((confirmed) => confirmed === true))
       .subscribe(() => this.run(key, recovery));

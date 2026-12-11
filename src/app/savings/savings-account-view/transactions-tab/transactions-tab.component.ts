@@ -62,6 +62,7 @@ import { ledgerCorrectionsInFineract } from 'app/core/feature-gate/ledger-correc
 
 import { EMPTY, Subject, merge } from 'rxjs';
 import { catchError, finalize, map, switchMap, tap } from 'rxjs/operators';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** Fineract's SavingsAccountTransactionType.ACCRUAL. */
 const ACCRUAL_TRANSACTION_TYPE_ID = 10;
@@ -367,7 +368,7 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   undoTransaction(transactionData: SavingsAccountTransaction): void {
-    const undoTransactionAccountDialogRef = this.dialog.open(UndoTransactionDialogComponent);
+    const undoTransactionAccountDialogRef = openDialog(this.dialog, UndoTransactionDialogComponent);
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.confirm) {
         const locale = this.settingsService.language.code;
@@ -404,7 +405,7 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   undoTransfer(transactionData: SavingsAccountTransaction): void {
-    const undoAccountTransferDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const undoAccountTransferDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.undo_account_transfer'),
         dialogContext: this.translateService.instant('labels.dialogContext.undo_account_transfer')

@@ -41,6 +41,7 @@ import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Centers View Component
@@ -175,7 +176,7 @@ export class CentersViewComponent implements OnInit, OnDestroy {
    * Unassign's the centers's staff.
    */
   private unassignStaff(): void {
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Unassign Staff'),
         dialogContext: this.translateService.instant('labels.dialogContext.Are you sure you want Unassign Staff')
@@ -195,7 +196,7 @@ export class CentersViewComponent implements OnInit, OnDestroy {
    * Deletes the center
    */
   private deleteCenter(): void {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: `center with id: ${this.centerViewData.id}`
       }
