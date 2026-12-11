@@ -117,14 +117,14 @@ function hasHeader(content, headerType) {
 function addHeaderToFile(filePath, dryRun = false) {
   // Skip excluded files
   if (shouldExclude(filePath)) {
-    console.log(`⏭️  Skipping ${filePath} (excluded)`);
+    console.error(`⏭️  Skipping ${filePath} (excluded)`);
     return false;
   }
 
   const headerType = getHeaderType(filePath);
 
   if (!headerType) {
-    console.log(`⏭️  Skipping ${filePath} (unsupported file type)`);
+    console.error(`⏭️  Skipping ${filePath} (unsupported file type)`);
     return false;
   }
 
@@ -138,13 +138,13 @@ function addHeaderToFile(filePath, dryRun = false) {
 
   // Skip if file already has a header
   if (hasHeader(content, headerType)) {
-    console.log(`✓  ${filePath} (already has header)`);
+    console.error(`✓  ${filePath} (already has header)`);
     return false;
   }
 
   // Skip empty files
   if (content.trim().length === 0) {
-    console.log(`⏭️  Skipping ${filePath} (empty file)`);
+    console.error(`⏭️  Skipping ${filePath} (empty file)`);
     return false;
   }
 
@@ -152,13 +152,13 @@ function addHeaderToFile(filePath, dryRun = false) {
   const newContent = header + content;
 
   if (dryRun) {
-    console.log(`🔍 Would add header to: ${filePath}`);
+    console.error(`🔍 Would add header to: ${filePath}`);
     return true;
   }
 
   try {
     fs.writeFileSync(filePath, newContent, 'utf8');
-    console.log(`✅ Added header to: ${filePath}`);
+    console.error(`✅ Added header to: ${filePath}`);
     return true;
   } catch (error) {
     console.error(`❌ Error writing ${filePath}: ${error.message}`);

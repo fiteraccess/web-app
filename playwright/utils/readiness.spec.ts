@@ -21,6 +21,7 @@ import {
   type FineractProbe,
   type WebAppProbe
 } from './readiness';
+import { randomUUID } from 'crypto';
 
 // Pure-logic specs — they run under the `unit` Playwright project
 // (testMatch: /playwright\/utils\/.*\.spec\.ts/ in playwright.config.ts)
@@ -138,6 +139,7 @@ test.describe('pollFineract()', () => {
   });
 
   test('forwards configured Fineract URL + tenant + credentials to the probe', async () => {
+    const password = randomUUID();
     const received: unknown[] = [];
     const probe: FineractProbe = async (input) => {
       received.push(input);
@@ -147,7 +149,7 @@ test.describe('pollFineract()', () => {
       url: 'https://fineract.test:9443',
       tenantId: 'acme',
       username: 'svc-e2e',
-      password: 'hunter2',
+      password,
       probe,
       sleep: async () => undefined
     });
@@ -157,7 +159,7 @@ test.describe('pollFineract()', () => {
         url: 'https://fineract.test:9443',
         tenantId: 'acme',
         username: 'svc-e2e',
-        password: 'hunter2'
+        password
       }
     ]);
   });

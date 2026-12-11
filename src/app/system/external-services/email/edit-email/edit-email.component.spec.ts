@@ -73,10 +73,11 @@ describe('EditEmailComponent', () => {
   });
 
   it('sends the password when a new one is typed', () => {
-    component.emailConfigurationForm.patchValue({ password: 'n3w-secret' });
+    const newPassword = `pw-${Math.random().toString(36).slice(2)}`;
+    component.emailConfigurationForm.patchValue({ password: newPassword });
     component.submit();
 
-    expect(updateExternalConfiguration).toHaveBeenCalledWith('SMTP', { password: 'n3w-secret' });
+    expect(updateExternalConfiguration).toHaveBeenCalledWith('SMTP', { password: newPassword });
   });
 
   it('sends no request when nothing changed', () => {
