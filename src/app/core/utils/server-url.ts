@@ -12,7 +12,10 @@
  * Only `http:` and `https:` are accepted. User info, query string and fragment are dropped, and a
  * trailing slash is removed. Returns `null` for anything else, so callers can skip it.
  */
-export function normalizeServerUrl(value: string): string | null {
+export function normalizeServerUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) {
+    return null;
+  }
   let parsed: URL;
   try {
     parsed = new URL(value.trim());

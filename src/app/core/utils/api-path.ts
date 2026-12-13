@@ -6,17 +6,38 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-/**
- * Encodes one value for use as a single path segment of a Fineract API URL.
- *
- * Entity and document ids reach the services from route parameters and API responses, so they are
- * treated as untrusted: percent-encoding keeps a value such as `../x` or `1?y=z` inside its own
- * segment instead of altering the request path or query. Fineract ids are numeric, which encode to
- * themselves, so well-formed ids produce exactly the URL they did before.
- *
- * @param {string | number | null | undefined} value The id or other value to place in the path.
- * @returns {string} The percent-encoded segment.
- */
-export function encodePathSegment(value: string | number | null | undefined): string {
-  return encodeURIComponent(String(value));
+import { Observable, throwError } from 'rxjs';
+
+type DocumentEntity = 'clients' | 'client_identifiers' | 'loans' | 'savings';
+type DocumentIds = [parentId: unknown] | [
+      parentId: unknown,
+      documentId: unknown
+    ];
+
+export function isFineractId(value: unknown): value is string | number {
+  if (typeof value === 'number') {
+    return Number.isSafeInteger(value) && value > 0;
+  }
+  return typeof value === 'string' && /^0*[1-9][0-9]*$/.test(value);
+}
+
+/** Build a collection or individual document path only from positive decimal identifiers. */
+export function documentPath(entity: DocumentEntity, ...ids: DocumentIds): string | null {
+  if (!ids.every(isFineractId)) {
+    return null;
+  }
+  const collection = `/${entity}/${ids[0]}/documents`;
+  return ids.length === 1 ? collection : `${collection}/${ids[1]}`;
+}
+
+export function withDocumentPath<T>(
+  entity: DocumentEntity,
+  ids: DocumentIds,
+  request: (path: string) => Observable<T>
+): Observable<T> {
+  const path = documentPath(entity, ...ids);
+  if (!path) {
+    return throwError(() => new Error(entity === 'clients' ? 'Invalid client document id.' : 'Invalid document id.'));
+  }
+  return request(path);
 }

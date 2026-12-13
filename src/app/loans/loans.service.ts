@@ -31,7 +31,7 @@ import {
   WorkingCapitalNearBreachActions
 } from './models/working-capital/working-capital-loan-account.model';
 import { CreditOriginationBoard } from './models/credit-origination-board.model';
-import { encodePathSegment } from 'app/core/utils/api-path';
+import { withDocumentPath } from 'app/core/utils/api-path';
 
 /**
  * Loans service.
@@ -680,22 +680,33 @@ export class LoansService {
   }
 
   getLoanDocuments(loanId: any): Observable<any> {
-    return this.http.get(`/loans/${encodePathSegment(loanId)}/documents`);
+    return withDocumentPath('loans', [loanId], (path) => this.http.get(path));
   }
 
   downloadLoanDocument(parentEntityId: string, documentId: string) {
-    return this.http.get(
-      `/loans/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}/attachment`,
-      { responseType: 'blob' }
+    return withDocumentPath(
+      'loans',
+      [
+        parentEntityId,
+        documentId
+      ],
+      (path) => this.http.get(`${path}/attachment`, { responseType: 'blob' })
     );
   }
 
   deleteLoanDocument(loanId: any, documentId: any): Observable<any> {
-    return this.http.delete(`/loans/${encodePathSegment(loanId)}/documents/${encodePathSegment(documentId)}`);
+    return withDocumentPath(
+      'loans',
+      [
+        loanId,
+        documentId
+      ],
+      (path) => this.http.delete(path)
+    );
   }
 
   loadLoanDocument(loanId: any, data: any): Observable<any> {
-    return this.http.post(`/loans/${encodePathSegment(loanId)}/documents`, data);
+    return withDocumentPath('loans', [loanId], (path) => this.http.post(path, data));
   }
 
   /**

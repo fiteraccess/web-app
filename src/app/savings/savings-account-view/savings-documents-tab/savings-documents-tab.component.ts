@@ -13,6 +13,7 @@ import { ActivatedRoute } from '@angular/router';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { environment } from '../../../../environments/environment';
+import { documentPath } from 'app/core/utils/api-path';
 import { EntityDocumentsTabComponent } from '../../../shared/tabs/entity-documents-tab/entity-documents-tab.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { MatTableModule } from '@angular/material/table';
@@ -86,28 +87,17 @@ export class SavingsDocumentsTabComponent {
   }
 
   /** Fineract serves the file from the client it is filed against, not from this account. */
-  customerDocumentUrl(document: CustomerDocument): string {
-    return (
-      this.settingsService.serverUrl +
-      '/clients/' +
-      document.parentEntityId +
-      '/documents/' +
-      document.id +
-      '/attachment?tenantIdentifier=' +
-      environment.fineractPlatformTenantId
-    );
+  customerDocumentUrl(document: CustomerDocument): string | null {
+    const path = documentPath('clients', document.parentEntityId, document.id);
+    if (!path) {
+      return null;
+    }
+    const tenant = encodeURIComponent(this.settingsService.tenantIdentifier || environment.fineractPlatformTenantId);
+    return `${this.settingsService.serverUrl}${path}/attachment?tenantIdentifier=${tenant}`;
   }
 
   setSavingsDocumentsData(data: any) {
     data.forEach((ele: any) => {
-      ele.docUrl =
-        this.settingsService.serverUrl +
-        '/savings/' +
-        ele.parentEntityId +
-        '/documents/' +
-        ele.id +
-        '/attachment?tenantIdentifier=' +
-        environment.fineractPlatformTenantId;
       if (ele.fileName) {
         if (
           ele.fileName.toLowerCase().indexOf('.jpg') !== -1 ||

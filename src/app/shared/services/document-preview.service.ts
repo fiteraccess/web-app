@@ -67,7 +67,6 @@ export interface DocumentDescriptor {
 interface CachedPreview {
   url: string;
   type: DocumentPreviewType;
-  isObjectUrl: boolean;
 }
 
 @Injectable({
@@ -117,21 +116,14 @@ export class DocumentPreviewService {
       return { url: cached.url, type: cached.type };
     }
 
-    const inline = this.getInlineData(document);
-    if (inline) {
-      const type = this.detectType(inline.mimeType, document.fileName, document.fileData);
-      this.previewCache[document.id] = { url: inline.url, type, isObjectUrl: inline.isObjectUrl };
-      return { url: inline.url, type };
-    }
-
-    const blob = await firstValueFrom(downloadFn(document));
+    const blob = this.inlinePreviewBlob(document.fileData) ?? (await firstValueFrom(downloadFn(document)));
     const type = this.detectType(
       this.preferSpecificMimeType(blob.type, document.mimeType),
       document.fileName,
       document.fileData
     );
     const objectUrl = URL.createObjectURL(this.withPreviewableMimeType(blob, type));
-    this.previewCache[document.id] = { url: objectUrl, type, isObjectUrl: true };
+    this.previewCache[document.id] = { url: objectUrl, type };
     return { url: objectUrl, type };
   }
 
@@ -140,7 +132,7 @@ export class DocumentPreviewService {
    */
   release(documentId: string): void {
     const cached = this.previewCache[documentId];
-    if (cached?.isObjectUrl) {
+    if (cached) {
       URL.revokeObjectURL(cached.url);
     }
     delete this.previewCache[documentId];
@@ -151,23 +143,28 @@ export class DocumentPreviewService {
    */
   clear(): void {
     Object.values(this.previewCache).forEach((cached) => {
-      if (cached.isObjectUrl) {
-        URL.revokeObjectURL(cached.url);
-      }
+      URL.revokeObjectURL(cached.url);
     });
     this.previewCache = Object.create(null);
   }
 
-  private getInlineData(document: DocumentDescriptor): { url: string; mimeType?: string; isObjectUrl: boolean } | null {
-    if (!document.fileData) {
+  /** Only decode embedded image/PDF bytes. Other metadata falls back to the attachment endpoint. */
+  private inlinePreviewBlob(fileData?: string): Blob | null {
+    if (typeof fileData !== 'string' || !fileData.startsWith('data:')) {
       return null;
     }
-    const mimeMatch = document.fileData.match(/^data:(.*?);/);
-    return {
-      url: document.fileData,
-      mimeType: mimeMatch ? mimeMatch[1] : document.mimeType,
-      isObjectUrl: false
-    };
+    const separator = fileData.indexOf(',');
+    const header = fileData.slice(0, separator);
+    const mime = /^data:(application\/pdf|image\/(?:png|jpeg|gif|webp|bmp));base64$/i.exec(header);
+    if (separator < 0 || !mime) {
+      return null;
+    }
+    try {
+      const bytes = Uint8Array.from(atob(fileData.slice(separator + 1)), (char) => char.charCodeAt(0));
+      return new Blob([bytes], { type: mime[1] });
+    } catch {
+      return null;
+    }
   }
 
   private detectType(mimeType?: string, fileName?: string, fileData?: string): DocumentPreviewType {

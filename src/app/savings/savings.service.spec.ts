@@ -36,6 +36,11 @@ describe('SavingsService SINPE enrollment methods', () => {
     httpMock.verify();
   });
 
+  it('rejects an invalid entity or document id before deleting', async () => {
+    await expect(firstValueFrom(service.deleteSavingsDocument('.', 4))).rejects.toThrow('Invalid document id');
+    await expect(firstValueFrom(service.deleteSavingsDocument(4, undefined))).rejects.toThrow('Invalid document id');
+  });
+
   it('gets the acquisition board with the client and savings account identifiers', async () => {
     const board: AcquisitionBoard = {
       clientId: 90,

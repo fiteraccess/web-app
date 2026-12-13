@@ -75,6 +75,22 @@ describe('SettingsService', () => {
       expect(service.servers).toEqual(serverList);
     });
 
+    it('skips invalid persisted and configured servers when resolving an active URL', () => {
+      store.set('mifosXServerURL', 'invalid');
+      environment.baseApiUrl = 'ftp://invalid.example';
+      store.set(
+        'mifosXServers',
+        JSON.stringify([
+          null,
+          'file:///invalid',
+          'https://bank.example/api/?q=1'
+        ])
+      );
+      expect(service.server).toBe('https://bank.example/api');
+      store.set('mifosXServers', '{}');
+      expect(service.servers).toEqual([]);
+    });
+
     it('returns server from localStorage when mifosXServerURL is set', () => {
       service.setServer('https://custom-server.example.org');
       expect(service.server).toBe('https://custom-server.example.org');

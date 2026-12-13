@@ -26,7 +26,7 @@
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Name' | translate }}</th>
         <td mat-cell *matCellDef="let document">
-          <a [href]="customerDocumentUrl(document)" target="_blank" rel="noopener">{{
+          <a [attr.href]="customerDocumentUrl(document)" target="_blank" rel="noopener">{{
             document.fileName || document.name
           }}</a>
         </td>

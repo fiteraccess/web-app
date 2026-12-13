@@ -19,7 +19,7 @@ import {
 } from './models/savings-account-transaction.model';
 
 import { AcquisitionBoard } from './models/acquisition-board.model';
-import { encodePathSegment } from 'app/core/utils/api-path';
+import { withDocumentPath } from 'app/core/utils/api-path';
 
 export interface SinpeSubscriptionPayload {
   clientId: string | number;
@@ -508,23 +508,32 @@ export class SavingsService {
    * @returns {Observable<any>} Savings data.
    */
   getSavingsDocuments(savingAccountId: any): Observable<any> {
-    return this.http.get(`/savings/${encodePathSegment(savingAccountId)}/documents`);
+    return withDocumentPath('savings', [savingAccountId], (path) => this.http.get(path));
   }
 
   downloadSavingsDocument(parentEntityId: string, documentId: string) {
-    return this.http.get(
-      `/savings/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}/attachment`,
-      { responseType: 'blob' }
+    return withDocumentPath(
+      'savings',
+      [
+        parentEntityId,
+        documentId
+      ],
+      (path) => this.http.get(`${path}/attachment`, { responseType: 'blob' })
     );
   }
 
   deleteSavingsDocument(savingAccountId: any, documentId: any): Observable<any> {
-    return this.http.delete(
-      `/savings/${encodePathSegment(savingAccountId)}/documents/${encodePathSegment(documentId)}`
+    return withDocumentPath(
+      'savings',
+      [
+        savingAccountId,
+        documentId
+      ],
+      (path) => this.http.delete(path)
     );
   }
 
   loadSavingsDocument(savingAccountId: any, data: any): Observable<any> {
-    return this.http.post(`/savings/${encodePathSegment(savingAccountId)}/documents`, data);
+    return withDocumentPath('savings', [savingAccountId], (path) => this.http.post(path, data));
   }
 }

@@ -43,6 +43,7 @@ import { Observable, firstValueFrom, throwError } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
+import { isFineractId } from 'app/core/utils/api-path';
 import { openDialog } from 'app/core/utils/dialogs';
 
 /** How much of a sheet fits legibly on a card before it stops being a glance and starts being noise. */
@@ -156,7 +157,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
   }
 
   deleteDocument(documentId: string, name: string): void {
-    if (!this.isValidDocumentId(documentId)) {
+    if (!isFineractId(documentId)) {
       return;
     }
     const deleteDocumentDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
@@ -188,7 +189,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
    * plain text — this is the only way to get at the contents at all.
    */
   downloadDocument(document: any): void {
-    if (!this.isValidDocumentId(document?.id)) {
+    if (!isFineractId(document?.id)) {
       return;
     }
     this.getDownloadObservable(document.id).subscribe({
@@ -198,7 +199,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
   }
 
   isPreviewable(document: any): boolean {
-    return this.isValidDocumentId(document?.id) && this.documentPreviewService.isPreviewable(document);
+    return isFineractId(document?.id) && this.documentPreviewService.isPreviewable(document);
   }
 
   /** Rows shown on the card itself, as a taste of the sheet rather than a usable grid. */
@@ -339,7 +340,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
   }
 
   private getDownloadObservable(documentId: string): Observable<Blob> {
-    if (!this.isValidDocumentId(documentId)) {
+    if (!isFineractId(documentId)) {
       return throwError(() => new Error('Invalid document id.'));
     }
     if (this.entityType === 'savings') {
@@ -427,10 +428,5 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
   /** The stored file name carries the extension the browser needs to open the download. */
   private resolveDownloadName(document: any): string {
     return document?.fileName || document?.name || `document-${document?.id}`;
-  }
-
-  private isValidDocumentId(documentId: string | number | null | undefined): boolean {
-    const parsedDocumentId = Number(documentId);
-    return Number.isFinite(parsedDocumentId) && parsedDocumentId > 0;
   }
 }
