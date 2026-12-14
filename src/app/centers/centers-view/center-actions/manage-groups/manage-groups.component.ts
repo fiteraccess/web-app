@@ -23,6 +23,7 @@ import { MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatListSubheaderCssMatStyler } from '@angular/material/list';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-manage-groups',
@@ -120,7 +121,7 @@ export class ManageGroupsComponent implements AfterViewInit {
    * @param index Group's array index.
    */
   removeGroup(index: number, group: any) {
-    const removeMemberDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const removeMemberDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `group member: ${group.name}` }
     });
     removeMemberDialogRef.afterClosed().subscribe((response: any) => {

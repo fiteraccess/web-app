@@ -13,6 +13,7 @@ import { ProductsService } from 'app/products/products.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-view-range',
@@ -40,7 +41,7 @@ export class ViewRangeComponent {
   }
 
   deleteDelinquencyRange() {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.delinquencyRangeData.classification }
     });
     dialogRef.afterClosed().subscribe((response: any) => {

@@ -15,7 +15,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 
 import { environment } from 'environments/environment';
-import { encodePathSegment } from 'app/core/utils/api-path';
+import { withDocumentPath } from 'app/core/utils/api-path';
 
 export interface ClientIdentifierPayload {
   documentTypeId: number | string;
@@ -40,15 +40,6 @@ export class ClientsService {
 
   /** Separate HttpClient that bypasses interceptors (for external API calls) */
   private externalHttp = new HttpClient(this.httpBackend);
-
-  private isValidDocumentId(documentId: string | number | null | undefined): boolean {
-    const parsedDocumentId = Number(documentId);
-    return Number.isFinite(parsedDocumentId) && parsedDocumentId > 0;
-  }
-
-  private invalidDocumentIdError(): Observable<never> {
-    return throwError(() => new Error('Invalid client document id.'));
-  }
 
   getFilteredClients(
     orderBy: string,
@@ -249,14 +240,11 @@ export class ClientsService {
     formData.append('file', signature);
     formData.append('name', 'clientSignature');
     formData.append('description', 'Client signature');
-    return this.http.post(`/clients/${clientId}/documents`, formData);
+    return withDocumentPath('clients', [clientId], (path) => this.http.post(path, formData));
   }
 
   getClientSignatureImage(clientId: string, documentId: string | number | null | undefined) {
-    if (!this.isValidDocumentId(documentId)) {
-      return this.invalidDocumentIdError();
-    }
-    return this.http.get(`/clients/${clientId}/documents/${documentId}/attachment`, { responseType: 'blob' });
+    return this.downloadClientDocument(clientId, documentId);
   }
 
   getClientFamilyMembers(clientId: string) {
@@ -300,49 +288,56 @@ export class ClientsService {
   }
 
   getClientIdentificationDocuments(documentId: string) {
-    return this.http.get(`/client_identifiers/${documentId}/documents`);
+    return withDocumentPath('client_identifiers', [documentId], (path) => this.http.get(path));
   }
 
   downloadClientIdentificationDocument(parentEntityId: string, documentId: string) {
-    return this.http.get(
-      `/client_identifiers/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}/attachment`,
-      {
-        responseType: 'blob'
-      }
+    return withDocumentPath(
+      'client_identifiers',
+      [
+        parentEntityId,
+        documentId
+      ],
+      (path) => this.http.get(`${path}/attachment`, { responseType: 'blob' })
     );
   }
 
   uploadClientIdentifierDocument(identifierId: string, documentData: any) {
-    return this.http.post(`/client_identifiers/${identifierId}/documents`, documentData);
+    return withDocumentPath('client_identifiers', [identifierId], (path) => this.http.post(path, documentData));
   }
 
   getClientDocuments(clientId: string) {
-    return this.http.get(`/clients/${clientId}/documents`);
+    return withDocumentPath('clients', [clientId], (path) => this.http.get(path));
   }
 
   downloadClientDocument(parentEntityId: string, documentId: string | number | null | undefined) {
-    if (!this.isValidDocumentId(documentId)) {
-      return this.invalidDocumentIdError();
-    }
-    return this.http.get(
-      `/clients/${encodePathSegment(parentEntityId)}/documents/${encodePathSegment(documentId)}/attachment`,
-      { responseType: 'blob' }
+    return withDocumentPath(
+      'clients',
+      [
+        parentEntityId,
+        documentId
+      ],
+      (path) => this.http.get(`${path}/attachment`, { responseType: 'blob' })
     );
   }
 
   uploadClientDocument(clientId: string, documentData: any) {
-    return this.http.post(`/clients/${clientId}/documents`, documentData);
+    return withDocumentPath('clients', [clientId], (path) => this.http.post(path, documentData));
   }
 
   getClientDocumentTemplate(clientId: string) {
-    return this.http.get(`/clients/${clientId}/documents/template`);
+    return withDocumentPath('clients', [clientId], (path) => this.http.get(`${path}/template`));
   }
 
   deleteClientDocument(parentEntityId: string, documentId: string | number | null | undefined) {
-    if (!this.isValidDocumentId(documentId)) {
-      return this.invalidDocumentIdError();
-    }
-    return this.http.delete(`/clients/${parentEntityId}/documents/${documentId}`);
+    return withDocumentPath(
+      'clients',
+      [
+        parentEntityId,
+        documentId
+      ],
+      (path) => this.http.delete(path)
+    );
   }
 
   getClientNotes(clientId: string) {

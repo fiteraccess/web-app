@@ -52,6 +52,7 @@ import {
   triggerLabel,
   truncate
 } from '../synapse-jobs-presentation';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Run history of one Synapse job, newest first, paged on the server.
@@ -181,7 +182,7 @@ export class SynapseJobHistoryComponent implements OnInit {
   }
 
   openError(run: SynapseJobRun): void {
-    this.dialog.open(SynapseRunErrorDialogComponent, { data: run, width: '60rem', maxWidth: '95vw' });
+    openDialog(this.dialog, SynapseRunErrorDialogComponent, { data: run, width: '60rem', maxWidth: '95vw' });
   }
 
   busy(ms: number): string {

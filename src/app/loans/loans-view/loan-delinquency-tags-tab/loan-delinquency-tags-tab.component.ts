@@ -46,6 +46,7 @@ import { StringEnumOptionData } from 'app/shared/models/option-data.model';
 import { ProductsService } from 'app/products/products.service';
 import { LoanDelinquencyActionResetDialogComponent } from 'app/loans/custom-dialog/loan-delinquency-action-reset-dialog/loan-delinquency-action-reset-dialog.component';
 import { LoanDelinquencyActionDisableDialogComponent } from 'app/loans/custom-dialog/loan-delinquency-action-disable-dialog/loan-delinquency-action-disable-dialog.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 type DelinquencyActionStatus = 'active' | 'scheduled' | 'expired';
 type DelinquencyActionFilter = 'all' | DelinquencyActionStatus;
@@ -370,7 +371,7 @@ export class LoanDelinquencyTagsTabComponent extends LoanProductBaseComponent im
 
   createDelinquencyAction(): void {
     const action = 'pause';
-    const loanDelinquencyActionDialogRef = this.dialog.open(LoanDelinquencyActionDialogComponent, {
+    const loanDelinquencyActionDialogRef = openDialog(this.dialog, LoanDelinquencyActionDialogComponent, {
       data: {
         action: action
       }
@@ -388,7 +389,7 @@ export class LoanDelinquencyTagsTabComponent extends LoanProductBaseComponent im
 
   createDelinquencyActionReschedule(): void {
     const action = 'reschedule';
-    const loanDelinquencyActionDialogRef = this.dialog.open(LoanDelinquencyActionRescheduleDialogComponent, {
+    const loanDelinquencyActionDialogRef = openDialog(this.dialog, LoanDelinquencyActionRescheduleDialogComponent, {
       data: {
         action: action,
         frequencyTypeOptions: this.frequencyTypeOptions,
@@ -419,7 +420,7 @@ export class LoanDelinquencyTagsTabComponent extends LoanProductBaseComponent im
 
   createDelinquencyActionReset(): void {
     const action = 'reset';
-    const loanDelinquencyActionDialogRef = this.dialog.open(LoanDelinquencyActionResetDialogComponent, {
+    const loanDelinquencyActionDialogRef = openDialog(this.dialog, LoanDelinquencyActionResetDialogComponent, {
       data: {
         action: action,
         startNewPeriod: false
@@ -436,7 +437,7 @@ export class LoanDelinquencyTagsTabComponent extends LoanProductBaseComponent im
 
   createDelinquencyActionUndoReset(): void {
     const action = 'undo_reset';
-    const loanDelinquencyActionDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const loanDelinquencyActionDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Undo Reset'),
         dialogContext: this.translateService.instant(
@@ -464,7 +465,7 @@ export class LoanDelinquencyTagsTabComponent extends LoanProductBaseComponent im
    * (no backdating), so it is only displayed, and the action is submitted without an end date.
    */
   private confirmDelinquencyToggle(action: 'disable' | 'enable'): void {
-    const dialogRef = this.dialog.open(LoanDelinquencyActionDisableDialogComponent, {
+    const dialogRef = openDialog(this.dialog, LoanDelinquencyActionDisableDialogComponent, {
       data: {
         action,
         businessDate: this.businessDate()
@@ -487,7 +488,7 @@ export class LoanDelinquencyTagsTabComponent extends LoanProductBaseComponent im
   }
 
   resumeDelinquencyClassification(item: LoanDelinquencyAction): void {
-    const removePauseDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const removePauseDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Loan Delinquency Classification'),
         dialogContext:

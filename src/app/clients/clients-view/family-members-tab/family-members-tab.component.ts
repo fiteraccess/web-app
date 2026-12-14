@@ -29,6 +29,7 @@ import { MatDivider } from '@angular/material/divider';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Client Family Members Tab
@@ -76,7 +77,7 @@ export class FamilyMembersTabComponent {
    * Deletes the family member and redirects to family members tab.
    */
   deleteFamilyMember(clientId: string, id: string, name: string, index: number) {
-    const deleteFamilyMemberDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteFamilyMemberDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `Family member id:${id} name : ${name} ${index}` }
     });
     deleteFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {

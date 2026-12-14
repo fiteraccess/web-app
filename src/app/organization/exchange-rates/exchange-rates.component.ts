@@ -39,6 +39,7 @@ import {
   resolveTargetCurrencyCode
 } from './exchange-rate-form.util';
 import { ExchangeRatesService } from './exchange-rates.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-exchange-rates',
@@ -168,7 +169,7 @@ export class ExchangeRatesComponent implements OnInit {
       return;
     }
 
-    const deleteExchangeRateDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteExchangeRateDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `exchange rate ${exchangeRateId}` }
     });
     deleteExchangeRateDialogRef.afterClosed().subscribe((response?: { delete?: boolean }) => {

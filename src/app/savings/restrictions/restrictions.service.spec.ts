@@ -10,6 +10,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { firstValueFrom } from 'rxjs';
 import { RestrictionsService } from './restrictions.service';
 import { LiftReason, RestrictionReason } from './restriction-reason.model';
 
@@ -39,6 +40,22 @@ describe('RestrictionsService', () => {
   });
 
   afterEach(() => http.verify());
+
+  it.each([
+    '.',
+    '..',
+    ''
+  ])('rejects invalid account number %j for both document endpoints', async (id) => {
+    await expect(firstValueFrom(service.listDocuments(id))).rejects.toThrow('Invalid account number');
+    await expect(firstValueFrom(service.uploadDocument(id, new File([], 'order.pdf'), 'order'))).rejects.toThrow(
+      'Invalid account number'
+    );
+  });
+
+  it('preserves a nonnumeric account number as one path segment', () => {
+    service.listDocuments('BR/001').subscribe();
+    http.expectOne('/access/api/v1/accounts/BR%2F001/documents').flush([]);
+  });
 
   it('reads the PND reasons, with their legal/regulatory flag, from the proxy', () => {
     let received: RestrictionReason[] | undefined;

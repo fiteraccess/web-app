@@ -18,6 +18,7 @@ import { AccountingService } from '../../accounting.service';
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View accounting rule component.
@@ -58,7 +59,7 @@ export class ViewRuleComponent {
    * Deletes the accounting rule and redirects to accounting rules.
    */
   deleteAccountingRule() {
-    const deleteAccountingRuleDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteAccountingRuleDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `accounting rule ${this.accountingRule.id}` }
     });
     deleteAccountingRuleDialogRef.afterClosed().subscribe((response: any) => {

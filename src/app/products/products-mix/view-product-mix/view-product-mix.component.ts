@@ -33,6 +33,7 @@ import { ProductsService } from 'app/products/products.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View product mix component.
@@ -128,7 +129,7 @@ export class ViewProductMixComponent implements OnInit {
    * Deletes the product mix
    */
   delete() {
-    const deleteProductMixDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteProductMixDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext:
           this.translateService.instant('labels.dialogContext.the productmix component with id') +

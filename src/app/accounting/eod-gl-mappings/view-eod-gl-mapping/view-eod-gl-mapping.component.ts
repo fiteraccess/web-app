@@ -19,6 +19,7 @@ import { AccountingService } from '../../accounting.service';
 import { buildEodGlMappingRequest, createEodGlMappingEditForm } from '../eod-gl-mapping-form.model';
 import { EodGlMapping, EodGlMappingPreview, MIRRORED_JOBS, ResolvedGl, synapseMessage } from '../eod-gl-mapping.model';
 import { EodGlMappingOptions } from '../eod-gl-mapping-options.resolver';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** One mapping row, what its Fineract references resolve to now, and the operator actions on it. */
 @Component({
@@ -77,7 +78,7 @@ export class ViewEodGlMappingComponent {
   }
 
   delete(): void {
-    const ref = this.dialog.open(DeleteDialogComponent, {
+    const ref = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `EOD GL mapping ${this.mapping.job}/${this.mapping.logicalName}` }
     });
     ref.afterClosed().subscribe((response: { delete?: boolean }) => {

@@ -37,6 +37,7 @@ import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Groups View Component.
@@ -188,7 +189,7 @@ export class GroupsViewComponent implements OnInit, OnDestroy {
    * Unassign's the group's staff.
    */
   private unassignStaff(): void {
-    const dialogRef = this.dialog.open(UnassignStaffDialogComponent);
+    const dialogRef = openDialog(this.dialog, UnassignStaffDialogComponent);
     dialogRef.afterClosed().subscribe((response: { confirm: boolean }) => {
       if (response?.confirm) {
         this.groupsService
@@ -209,7 +210,7 @@ export class GroupsViewComponent implements OnInit, OnDestroy {
    * Deletes the group
    */
   private deleteGroup(): void {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: `group with id: ${this.groupViewData.id}`
       }

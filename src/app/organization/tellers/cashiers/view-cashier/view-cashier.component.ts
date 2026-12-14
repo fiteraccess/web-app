@@ -21,6 +21,7 @@ import { OrganizationService } from 'app/organization/organization.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Cashier component.
@@ -63,7 +64,7 @@ export class ViewCashierComponent {
    * Deletes the cashier.
    */
   deleteCashier() {
-    const deleteCashierDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteCashierDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `Cashier id: ${this.cashierData.id}` }
     });
     deleteCashierDialogRef.afterClosed().subscribe((response: any) => {

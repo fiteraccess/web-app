@@ -23,6 +23,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Holidays component.
@@ -63,7 +64,7 @@ export class ViewHolidaysComponent {
    * Deletes the holiday.
    */
   deleteHoliday() {
-    const deleteHolidayDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteHolidayDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `holiday ${this.holidayData.id}` }
     });
     deleteHolidayDialogRef.afterClosed().subscribe((response: any) => {
@@ -82,7 +83,7 @@ export class ViewHolidaysComponent {
    * Activate holiday.
    */
   activateHoliday() {
-    const unAssignStaffDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const unAssignStaffDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Holiday'),
         dialogContext:

@@ -105,10 +105,9 @@ export async function authenticateRole(role: AuthRole, page: Page, browser: Brow
     },
     { storageKey: BEHAVIOR.serverStorageKey, url: fineractUrl }
   );
-  console.log(`[auth:${role.id}] seeded ${BEHAVIOR.serverStorageKey} = ${fineractUrl}`);
+  console.log(`[auth:${role.id}] seeded ${BEHAVIOR.serverStorageKey}`);
 
   await page.context().storageState({ path: role.storageStateFile });
-  console.log(`[auth:${role.id}] storageState saved to ${role.storageStateFile}`);
 
   // Verify the storageState we just wrote is actually loadable. The
   // try/finally guarantees the verification context is closed even

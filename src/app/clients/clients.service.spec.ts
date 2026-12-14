@@ -313,7 +313,12 @@ describe('ClientsService', () => {
         'Infinity',
         '0',
         0,
-        '-5'
+        '-5',
+        '1.5',
+        '1e2',
+        ' 1',
+        '.',
+        '..'
       ];
 
       for (const documentId of invalidDocumentIds) {

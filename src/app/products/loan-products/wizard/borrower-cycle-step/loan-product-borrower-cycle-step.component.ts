@@ -296,7 +296,7 @@ export class LoanProductBorrowerCycleStepComponent implements OnInit {
     // `DeleteDialogComponent` interpolates `deleteContext` straight into "Are you sure you want to
     // delete … ?", so it must be translated. Classic passes a hardcoded `this`; use the existing
     // Variations label instead, which every locale already carries.
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.inputs.Variations') }
     });
     dialogRef.afterClosed().subscribe((response: any) => {

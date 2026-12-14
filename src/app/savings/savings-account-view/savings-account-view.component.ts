@@ -299,7 +299,7 @@ export class SavingsAccountViewComponent implements OnInit {
    * Deletes Savings Account.
    */
   private deleteSavingsAccount() {
-    const deleteSavingsAccountDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteSavingsAccountDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `savings account with id: ${this.savingsAccountData.id}` }
     });
     deleteSavingsAccountDialogRef.afterClosed().subscribe((response: any) => {
@@ -318,7 +318,7 @@ export class SavingsAccountViewComponent implements OnInit {
    * Calculates savings account's interest
    */
   private calculateInterest() {
-    const calculateInterestAccountDialogRef = this.dialog.open(CalculateInterestDialogComponent);
+    const calculateInterestAccountDialogRef = openDialog(this.dialog, CalculateInterestDialogComponent);
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (!response) {
         return;
@@ -337,7 +337,7 @@ export class SavingsAccountViewComponent implements OnInit {
    * Posts savings account's interest
    */
   private postInterest() {
-    const postInterestAccountDialogRef = this.dialog.open(PostInterestDialogComponent);
+    const postInterestAccountDialogRef = openDialog(this.dialog, PostInterestDialogComponent);
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (!response) {
         return;
@@ -409,7 +409,7 @@ export class SavingsAccountViewComponent implements OnInit {
       command = 'unblockDebit';
       heading = 'labels.heading.Unblock Withdrawal';
     }
-    const unblockSavingsAccountDialogRef = this.dialog.open(UnblockSavingsAccountDialogComponent, {
+    const unblockSavingsAccountDialogRef = openDialog(this.dialog, UnblockSavingsAccountDialogComponent, {
       data: {
         heading: this.translateService.instant(heading),
         accountNumber: this.savingsAccountData.accountNo

@@ -18,6 +18,7 @@ import { AccountingService } from '../../accounting.service';
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View closure component.
@@ -58,7 +59,7 @@ export class ViewClosureComponent {
    * Deletes the gl account closure and redirects to closing entries.
    */
   deleteAccountingClosure() {
-    const deleteAccountingClosureDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteAccountingClosureDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `accounting closure ${this.glAccountClosure.id}` }
     });
     deleteAccountingClosureDialogRef.afterClosed().subscribe((response: any) => {

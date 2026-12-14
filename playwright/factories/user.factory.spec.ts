@@ -16,6 +16,7 @@ import {
 import { createTestClient } from './client.factory';
 import { createTestGroup } from './group.factory';
 import { E2E_NAME_PATTERN } from '../utils/naming';
+import { randomUUID } from 'crypto';
 
 // Live-backend specs — run under the `integration` Playwright project
 // (testMatch: /playwright\/factories\/.*\.spec\.ts/ in
@@ -93,7 +94,7 @@ test.describe('createTestUser() against live Fineract', () => {
     apiSetup,
     cleanupGuard
   }) => {
-    await expect(createTestUser(apiSetup, cleanupGuard, { password: 'short' })).rejects.toThrow(
+    await expect(createTestUser(apiSetup, cleanupGuard, { password: randomUUID().slice(0, 5) })).rejects.toThrow(
       /does not satisfy Fineract's password policy/
     );
     // Nothing was created → nothing was registered for cleanup.

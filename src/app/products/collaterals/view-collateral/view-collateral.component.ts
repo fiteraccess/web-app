@@ -18,6 +18,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Collateral Component
@@ -60,7 +61,7 @@ export class ViewCollateralComponent {
    * Deletes the collateral and redirects to collaterals
    */
   deleteCollateral() {
-    const deleteCollateralDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteCollateralDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.text.Collateral') + ' ' + this.collateralData.id }
     });
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {

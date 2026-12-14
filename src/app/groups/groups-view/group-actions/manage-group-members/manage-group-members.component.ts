@@ -24,6 +24,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatListSubheaderCssMatStyler } from '@angular/material/list';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Manage Group Members Component
@@ -113,7 +114,7 @@ export class ManageGroupMembersComponent implements AfterViewInit {
    * @param {any} client Client
    */
   removeClient(index: number, client: any) {
-    const removeMemberDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const removeMemberDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `client member: ${client.displayName}` }
     });
     removeMemberDialogRef.afterClosed().subscribe((response: any) => {

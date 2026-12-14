@@ -22,6 +22,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TitleCasePipe } from '@angular/common';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Teller Component.
@@ -65,7 +66,7 @@ export class ViewTellerComponent {
    * Deletes the teller and redirects to tellers.
    */
   deleteTeller() {
-    const deleteTellerDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteTellerDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `teller ${this.tellerData.id}` }
     });
     deleteTellerDialogRef.afterClosed().subscribe((response: any) => {

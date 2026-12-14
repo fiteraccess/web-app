@@ -39,6 +39,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-disbursal',
@@ -133,7 +134,7 @@ export class LoanDisbursalComponent implements AfterViewInit {
   }
 
   disburseLoan() {
-    const disburseLoanDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const disburseLoanDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Loan Disbursal'),
         dialogContext: this.translateService.instant('labels.dialogContext.Are you sure you want to Disburse Loan')

@@ -9,6 +9,7 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { DOCUMENTATION_PATHS, DocumentationPage } from '../constants/documentation-links';
+import { sanitizeForLog } from 'app/core/utils/log-sanitizer';
 
 const DEFAULT_DOCUMENTATION_BASE_URL = 'https://mifosforge.jira.com/wiki';
 
@@ -24,7 +25,7 @@ export class DocumentationLinksService {
   getUrl(page: DocumentationPage): string {
     const path = DOCUMENTATION_PATHS[page];
     if (!path) {
-      console.warn(`Unknown documentation page key requested: ${page}`);
+      console.warn(`Unknown documentation page key requested: ${sanitizeForLog(page)}`);
       return this.baseUrl;
     }
     return this.buildUrl(path);

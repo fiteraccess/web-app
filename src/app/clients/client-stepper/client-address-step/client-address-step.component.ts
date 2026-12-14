@@ -147,7 +147,7 @@ export class ClientAddressStepComponent {
    * @param {number} index Address index
    */
   deleteAddress(address: any, index: number) {
-    const deleteAddressDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteAddressDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: `${this.translateService.instant('labels.heading.Address')} ${this.translateService.instant('labels.inputs.Type')} : ${address.addressType} ${index}`
       }

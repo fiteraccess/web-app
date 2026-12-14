@@ -41,6 +41,7 @@ import { SynapseRunErrorDialogComponent } from './error-dialog/synapse-run-error
 /** Custom Models */
 import { SynapseJob, SynapseJobs } from './synapse-jobs.model';
 import { LAGOS_TZ, SynapseJobsLoadError, loadErrorOf } from './synapse-jobs-presentation';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Synapse Jobs tab of Manage Jobs, laid out like the Scheduler Jobs tab. A job's own page holds its details.
@@ -156,6 +157,6 @@ export class SynapseJobsComponent implements OnInit {
   }
 
   showErrorLog(job: SynapseJob): void {
-    this.dialog.open(SynapseRunErrorDialogComponent, { data: job.lastRun, width: '60rem', maxWidth: '95vw' });
+    openDialog(this.dialog, SynapseRunErrorDialogComponent, { data: job.lastRun, width: '60rem', maxWidth: '95vw' });
   }
 }

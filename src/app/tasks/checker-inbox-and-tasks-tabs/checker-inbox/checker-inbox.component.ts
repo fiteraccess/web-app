@@ -56,6 +56,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { serializeMakerCheckerDate } from './maker-checker-date-serializer';
+import { openDialog } from 'app/core/utils/dialogs';
 
 interface MakerCheckerRecord {
   id: number;
@@ -314,7 +315,7 @@ export class CheckerInboxComponent implements OnInit {
   }
 
   approveChecker() {
-    const approveCheckerDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const approveCheckerDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Approve Checker'),
         dialogContext:
@@ -330,7 +331,7 @@ export class CheckerInboxComponent implements OnInit {
   }
 
   rejectChecker() {
-    const rejectCheckerDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const rejectCheckerDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Reject Checker'),
         dialogContext:
@@ -346,7 +347,7 @@ export class CheckerInboxComponent implements OnInit {
   }
 
   deleteChecker() {
-    const deleteCheckerDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const deleteCheckerDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Delete Checker'),
         dialogContext:

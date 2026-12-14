@@ -35,6 +35,7 @@ import { ConfigurationWizardService } from 'app/configuration-wizard/configurati
 import { ContinueSetupDialogComponent } from 'app/configuration-wizard/continue-setup-dialog/continue-setup-dialog.component';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Create user component.
@@ -298,7 +299,7 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
    * Opens dialog if the user wants to create more users.
    */
   openDialog() {
-    const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
+    const continueSetupDialogRef = openDialog(this.dialog, ContinueSetupDialogComponent, {
       data: {
         stepName: 'user'
       }

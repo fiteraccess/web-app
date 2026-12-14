@@ -20,6 +20,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Report Component.
@@ -62,7 +63,7 @@ export class ViewReportComponent {
    * Deletes the current report.
    */
   delete() {
-    const deleteReportDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteReportDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `report ${this.reportData.id}` }
     });
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {

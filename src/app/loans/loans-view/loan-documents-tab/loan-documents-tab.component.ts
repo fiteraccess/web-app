@@ -12,9 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
 /** Custom Services */
-import { environment } from '../../../../environments/environment';
 import { LoansService } from 'app/loans/loans.service';
-import { SettingsService } from 'app/settings/settings.service';
 import { EntityDocumentsTabComponent } from '../../../shared/tabs/entity-documents-tab/entity-documents-tab.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -35,7 +33,6 @@ export class LoanDocumentsTabComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private loansService = inject(LoansService);
-  private settingsService = inject(SettingsService);
 
   /** Stores the resolved loan documents data */
   entityDocuments: any;
@@ -63,14 +60,6 @@ export class LoanDocumentsTabComponent implements OnInit {
 
   getLoanDocumentsData(data: any) {
     data.forEach((ele: any) => {
-      ele.docUrl =
-        this.settingsService.serverUrl +
-        '/loans/' +
-        ele.parentEntityId +
-        '/documents/' +
-        ele.id +
-        '/attachment?tenantIdentifier=' +
-        environment.fineractPlatformTenantId;
       if (ele.fileName) {
         if (
           ele.fileName.toLowerCase().indexOf('.jpg') !== -1 ||

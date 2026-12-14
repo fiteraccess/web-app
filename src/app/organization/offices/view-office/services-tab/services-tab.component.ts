@@ -198,7 +198,7 @@ export class ServicesTabComponent implements OnInit {
       return;
     }
 
-    const deleteServiceDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteServiceDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.heading.Services') }
     });
     deleteServiceDialogRef.afterClosed().subscribe((response: any) => {

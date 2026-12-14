@@ -109,7 +109,7 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
       this.gotoLoanDefaultView();
       return;
     }
-    const cancelDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const cancelDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Discard Changes'),
         dialogContext: this.translateService.instant(
@@ -195,7 +195,7 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
   }
 
   reset(): void {
-    const recoverScheduleDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const recoverScheduleDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Recover Original Schedule'),
         dialogContext: this.translateService.instant(

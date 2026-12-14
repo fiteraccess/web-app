@@ -47,6 +47,7 @@ import { remittanceConfig } from '../../../remittances/remittance.config';
 import { LogoutDialogComponent } from 'app/shared/logout-dialog/logout-dialog.component';
 
 import { catchError, finalize, of, take } from 'rxjs';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Sidenav component.
@@ -170,8 +171,7 @@ export class SidenavComponent implements OnInit, AfterViewInit {
    * the authenticated session.
    */
   confirmLogout() {
-    this.dialog
-      .open(LogoutDialogComponent)
+    openDialog(this.dialog, LogoutDialogComponent)
       .afterClosed()
       .pipe(take(1))
       .subscribe((confirmed: boolean) => {
@@ -192,7 +192,7 @@ export class SidenavComponent implements OnInit, AfterViewInit {
    * Opens Keyboard shortcuts dialog.
    */
   showKeyboardShortcuts() {
-    const dialogRef = this.dialog.open(KeyboardShortcutsDialogComponent);
+    const dialogRef = openDialog(this.dialog, KeyboardShortcutsDialogComponent);
     dialogRef.afterClosed().subscribe((response: any) => {});
   }
 

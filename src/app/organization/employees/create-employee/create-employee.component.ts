@@ -35,6 +35,7 @@ import { ConfigurationWizardService } from '../../../configuration-wizard/config
 import { ContinueSetupDialogComponent } from '../../../configuration-wizard/continue-setup-dialog/continue-setup-dialog.component';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Create employee component.
@@ -217,7 +218,7 @@ export class CreateEmployeeComponent implements OnInit, AfterViewInit {
    * Opens dialog if the user wants to create more employees.
    */
   openDialog() {
-    const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
+    const continueSetupDialogRef = openDialog(this.dialog, ContinueSetupDialogComponent, {
       data: {
         stepName: 'employee'
       }

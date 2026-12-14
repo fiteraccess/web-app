@@ -1009,7 +1009,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    */
   removeDisbursementDataEntry(index: number) {
     const currentPrincipalAmount = this.loansAccountTermsForm.get('principalAmount')?.value;
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `this` }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
@@ -1027,7 +1027,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    * Add a Collateral to the loan
    */
   addCollateral() {
-    const addCollateralDialogRef = this.dialog.open(LoansAccountAddCollateralDialogComponent, {
+    const addCollateralDialogRef = openDialog(this.dialog, LoansAccountAddCollateralDialogComponent, {
       data: { collateralOptions: this.collateralOptions }
     });
     addCollateralDialogRef.afterClosed().subscribe((response: any) => {
@@ -1055,7 +1055,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    * @param id ID od the collateral to be deleted
    */
   deleteCollateral(id: any) {
-    const deleteCollateralDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteCollateralDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `collateral` }
     });
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {

@@ -22,6 +22,7 @@ import { Template } from '../template.model';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Template Component.
@@ -127,7 +128,7 @@ export class ViewTemplateComponent {
    * Deletes the template and redirects to templates.
    */
   delete() {
-    const deleteTemplateDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteTemplateDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `template ${this.templateData.id}` }
     });
     deleteTemplateDialogRef.afterClosed().subscribe((response: any) => {

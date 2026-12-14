@@ -16,6 +16,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { MatFormField, MatLabel, MatPrefix, MatError, SubscriptSizing } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { normalizeServerUrls } from 'app/core/utils/server-url';
 
 /**
  * Server Selector Component
@@ -97,7 +98,7 @@ export class ServerSelectorComponent implements OnInit {
     this.settingsService.setServer(url);
     servers = this.settingsService.servers;
     servers.push(url);
-    this.settingsService.setServers(servers);
+    this.settingsService.setServers(normalizeServerUrls(servers));
     window.location.reload();
   }
 }

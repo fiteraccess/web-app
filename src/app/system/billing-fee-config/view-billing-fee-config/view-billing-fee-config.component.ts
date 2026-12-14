@@ -26,6 +26,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 import { BillingFeeComponent, BillingFeeSchedule } from '../billing-fee-config.model';
 import { BillingFeeConfigService } from '../billing-fee-config.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** Displays one billing fee schedule read-only, with an Edit button leading to the edit page (AB-510). */
 @Component({
@@ -85,7 +86,7 @@ export class ViewBillingFeeConfigComponent {
     const context = this.schedule.productCode
       ? `billing fee configuration "${this.schedule.billerCode}/${this.schedule.productCode}"`
       : `billing fee configuration "${this.schedule.billerCode}" (default schedule)`;
-    const ref = this.dialog.open(DeleteDialogComponent, { data: { deleteContext: context } });
+    const ref = openDialog(this.dialog, DeleteDialogComponent, { data: { deleteContext: context } });
     ref.afterClosed().subscribe((response: { delete?: boolean }) => {
       if (!response?.delete) return;
       this.billingFeeConfigService

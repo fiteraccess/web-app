@@ -34,6 +34,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatDivider } from '@angular/material/divider';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Edit survey component.
@@ -265,7 +266,7 @@ export class EditSurveyComponent {
    * Cancels the survey and redirects to surveys.
    */
   cancelSurvey() {
-    const cancelSurveyDialogRef = this.dialog.open(CancelDialogComponent);
+    const cancelSurveyDialogRef = openDialog(this.dialog, CancelDialogComponent);
     cancelSurveyDialogRef.afterClosed().subscribe((response: any) => {
       if (response.cancel) {
         this.router.navigate(['../'], { relativeTo: this.route });

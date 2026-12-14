@@ -47,6 +47,7 @@ import { NextStepDialogComponent } from '../../configuration-wizard/next-step-di
 import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Recurring Deposit Products component.
@@ -204,7 +205,7 @@ export class RecurringDepositProductsComponent implements OnInit, AfterViewInit 
    * Next Step (Setup Funds and Manage Reports) Dialog Configuration Wizard.
    */
   openNextStepDialog() {
-    const nextStepDialogRef = this.dialog.open(NextStepDialogComponent, {
+    const nextStepDialogRef = openDialog(this.dialog, NextStepDialogComponent, {
       data: {
         nextStepName: 'Setup Funds and Manage Reports',
         previousStepName: 'Products',

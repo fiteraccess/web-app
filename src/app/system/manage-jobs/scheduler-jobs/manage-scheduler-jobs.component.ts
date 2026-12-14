@@ -57,6 +57,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DatetimeFormatPipe } from '../../../pipes/datetime-format.pipe';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Manage scheduler jobs component.
@@ -310,7 +311,7 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
    * Next Step (Accounting) Dialog Configuration Wizard.
    */
   openNextStepDialog() {
-    const nextStepDialogRef = this.dialog.open(NextStepDialogComponent, {
+    const nextStepDialogRef = openDialog(this.dialog, NextStepDialogComponent, {
       data: {
         nextStepName: 'Setup Accounting',
         previousStepName: 'System',
@@ -335,7 +336,7 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
    * Open Custom Parameters Dialog
    */
   openCustomParametersDialog() {
-    this.dialog.open(CustomParametersPopoverComponent, {
+    openDialog(this.dialog, CustomParametersPopoverComponent, {
       data: {
         selectedJobs: this.selection
       }
@@ -344,7 +345,7 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
 
   showErrorLog(job: SchedulerJob): void {
     if (job.lastRunHistory) {
-      this.dialog.open(ErrorLogPopoverComponent, {
+      openDialog(this.dialog, ErrorLogPopoverComponent, {
         data: {
           job: job
         }
@@ -356,7 +357,7 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
    * Open Run Selected Jobs Confirmation Dialog
    */
   openRunSelectedJobsDialog() {
-    const dialog = this.dialog.open(RunSelectedJobsPopoverComponent, {
+    const dialog = openDialog(this.dialog, RunSelectedJobsPopoverComponent, {
       data: {
         selectedJobs: this.selection
       }

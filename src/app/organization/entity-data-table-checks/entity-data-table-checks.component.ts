@@ -36,6 +36,7 @@ import { DeleteDialogComponent } from '../../shared/delete-dialog/delete-dialog.
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Entity Data Table Checks component.
@@ -172,7 +173,7 @@ export class EntityDataTableChecksComponent implements OnInit {
    * @param {string} entityDataTableCheckId Entity Data Table Check ID of entity data table check to be deleted.
    */
   deleteEntityDataTableCheck(entityDataTableCheckId: string) {
-    const deleteEntityDataTableCheckDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteEntityDataTableCheckDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `entity data table check ${entityDataTableCheckId}` }
     });
     deleteEntityDataTableCheckDialogRef.afterClosed().subscribe((response: any) => {

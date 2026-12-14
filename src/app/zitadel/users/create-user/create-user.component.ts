@@ -41,6 +41,7 @@ import { UsersService } from 'app/users/users.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { COUNTRY_CODES } from 'app/zitadel/constants/coutry-codes';
 import { ZITADEL_LANGUAGES } from 'app/zitadel/constants/languages';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Create user component.
@@ -349,7 +350,7 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
    * Opens dialog if the user wants to create more users.
    */
   openDialog() {
-    const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
+    const continueSetupDialogRef = openDialog(this.dialog, ContinueSetupDialogComponent, {
       data: {
         stepName: 'user'
       }

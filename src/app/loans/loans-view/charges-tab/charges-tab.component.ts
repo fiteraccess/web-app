@@ -219,7 +219,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
 
   bulkWaiveSelected(): void {
     const count = this.selection.selected.length;
-    const confirmRef = this.dialog.open(ConfirmationDialogComponent, {
+    const confirmRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Waive Charge'),
         dialogContext: this.translateService.instant('labels.dialogContext.Are you sure you want to waive charges', {
@@ -302,7 +302,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
   }
 
   waiveCharge(chargeId: any) {
-    const waiveChargeDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const waiveChargeDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Waive Charge'),
         dialogContext:
@@ -359,7 +359,7 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
   }
 
   deleteCharge(chargeId: any) {
-    const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteChargeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `charge id:${chargeId}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {

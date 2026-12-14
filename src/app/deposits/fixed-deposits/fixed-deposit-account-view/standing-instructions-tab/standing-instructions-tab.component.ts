@@ -34,6 +34,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Fixed Deposits Standing Instructions Tab
@@ -127,7 +128,7 @@ export class StandingInstructionsTabComponent implements OnInit {
    * @param {any} instructionId Instruction Id
    */
   deleteStandingInstruction(instructionId: any) {
-    const deleteStandingInstructionDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteStandingInstructionDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `standing instruction id: ${instructionId}` }
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {

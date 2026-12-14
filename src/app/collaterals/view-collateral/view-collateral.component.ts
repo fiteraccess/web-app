@@ -30,6 +30,7 @@ import {
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-view-collateral',
@@ -79,7 +80,7 @@ export class ViewCollateralComponent {
    * Deletes the Collateral and redirects to CLients Page.
    */
   deleteCollateral() {
-    const deleteCollateralDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteCollateralDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `collateral ${this.clientCollateralData.id}` }
     });
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {

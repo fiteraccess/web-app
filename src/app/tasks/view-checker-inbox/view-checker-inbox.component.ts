@@ -27,6 +27,7 @@ import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ErrorHandlerService } from 'app/core/error-handler/error-handler.service';
 import { finalize, Observable } from 'rxjs';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-view-checker-inbox',
@@ -91,7 +92,7 @@ export class ViewCheckerInboxComponent {
    * Delete Checker
    */
   deleteChecker() {
-    const deleteCheckerDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const deleteCheckerDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Delete Checker'),
         dialogContext:
@@ -115,7 +116,7 @@ export class ViewCheckerInboxComponent {
     const actionLabel = action === 'approve' ? 'Approve Checker' : 'Reject Checker';
     const context =
       action === 'approve' ? 'Are you sure you want to approve checker' : 'Are you sure you want to reject checker';
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant(`labels.heading.${actionLabel}`),
         dialogContext: this.translateService.instant(`labels.dialogContext.${context}`)

@@ -66,6 +66,7 @@ import {
   humanDuration,
   truncate
 } from '../synapse-jobs-presentation';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** Pausing these jobs holds up work operators should know about; every other job gets the plain prompt. */
 const PAUSE_EFFECTS: Record<string, string> = {
@@ -176,11 +177,11 @@ export class SynapseJobViewComponent {
   }
 
   editSchedule(): void {
-    this.dialog
-      .open<SynapseJobScheduleDialogComponent, SynapseJobScheduleData, SynapseJobScheduleResult>(
-        SynapseJobScheduleDialogComponent,
-        { data: { job: this.job, limits: this.limits }, width: '36rem' }
-      )
+    openDialog<SynapseJobScheduleDialogComponent, SynapseJobScheduleData, SynapseJobScheduleResult>(
+      this.dialog,
+      SynapseJobScheduleDialogComponent,
+      { data: { job: this.job, limits: this.limits }, width: '36rem' }
+    )
       .afterClosed()
       .pipe(filter((change) => change != null))
       .subscribe((change) =>
@@ -204,8 +205,9 @@ export class SynapseJobViewComponent {
   }
 
   private confirmThen(prompt: OpsConfirmData, send: () => Observable<unknown>, done: string): void {
-    this.dialog
-      .open<OpsConfirmDialogComponent, OpsConfirmData, boolean>(OpsConfirmDialogComponent, { data: prompt })
+    openDialog<OpsConfirmDialogComponent, OpsConfirmData, boolean>(this.dialog, OpsConfirmDialogComponent, {
+      data: prompt
+    })
       .afterClosed()
       .pipe(filter((confirmed) => confirmed === true))
       .subscribe(() => this.act(send, done));

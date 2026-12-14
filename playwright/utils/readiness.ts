@@ -177,13 +177,13 @@ const defaultFineractProbe: FineractProbe = async ({ url, tenantId, username, pa
   try {
     const health = await ctx.get('/fineract-provider/actuator/health', { timeout: POLL_INTERVAL_MS });
     if (!health.ok()) {
-      throw new ReadinessProbeFailure(`Fineract /actuator/health returned ${health.status()} at ${url}`);
+      throw new ReadinessProbeFailure(`Fineract /actuator/health returned ${health.status()}`);
     }
     const officesRes = await ctx.get('/fineract-provider/api/v1/offices', {
       timeout: POLL_INTERVAL_MS
     });
     if (!officesRes.ok()) {
-      throw new ReadinessProbeFailure(`Fineract /api/v1/offices returned ${officesRes.status()} at ${url}`);
+      throw new ReadinessProbeFailure(`Fineract /api/v1/offices returned ${officesRes.status()}`);
     }
     const offices: unknown = await officesRes.json();
     if (!Array.isArray(offices) || offices.length < 1) {
@@ -210,7 +210,7 @@ const defaultWebAppProbe: WebAppProbe = async ({ url }) => {
   try {
     const res = await ctx.get(url, { timeout: POLL_INTERVAL_MS });
     if (!res.ok()) {
-      throw new ReadinessProbeFailure(`Web-app at ${url} returned ${res.status()}`);
+      throw new ReadinessProbeFailure(`Web-app returned ${res.status()}`);
     }
   } finally {
     await ctx.dispose();

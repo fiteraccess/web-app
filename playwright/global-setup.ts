@@ -7,7 +7,7 @@
  */
 
 import { dumpDockerLogs } from './utils/docker-logs';
-import { pollFineract, pollWebApp } from './utils/readiness';
+import { pollFineract, pollWebApp, ReadinessProbeFailure } from './utils/readiness';
 import type { RetryAttemptInfo } from './utils/retry';
 
 /**
@@ -59,10 +59,7 @@ async function globalSetup(): Promise<void> {
   const composeFile = process.env.E2E_COMPOSE_FILE || DEFAULT_COMPOSE_FILE;
   const fineractService = process.env.E2E_FINERACT_SERVICE || DEFAULT_FINERACT_SERVICE;
 
-  console.log(
-    `[global-setup] readiness probe — Fineract=${fineractUrl} web-app=${webAppUrl} ` +
-      '(5s interval, ~90s ceiling, fast-fail)'
-  );
+  console.log('[global-setup] checking Fineract and web-app readiness (5s interval, ~90s ceiling)');
 
   const logRetry =
     (label: string) =>
@@ -93,8 +90,6 @@ async function globalSetup(): Promise<void> {
     });
     throw new Error(
       'FATAL: E2E infrastructure not ready after ~90s.\n' +
-        `  Fineract: ${fineractUrl}\n` +
-        `  Web-app:  ${webAppUrl}\n` +
         `  Cause:    ${describe(error)}\n` +
         '\n' +
         'Next steps:\n' +
@@ -105,15 +100,9 @@ async function globalSetup(): Promise<void> {
   }
 }
 
-/** Compact, human-friendly stringification for unknown error shapes. */
+// Playwright transport errors can contain the full request URL and Authorization header.
 function describe(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  if (typeof error === 'string') return error;
-  try {
-    return JSON.stringify(error) ?? String(error);
-  } catch {
-    return String(error);
-  }
+  return error instanceof ReadinessProbeFailure ? error.message : 'Request failed';
 }
 
 export default globalSetup;

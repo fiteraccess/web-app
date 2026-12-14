@@ -34,6 +34,7 @@ import { DatetimeFormatPipe } from '../../../pipes/datetime-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { YesnoPipe } from '@pipes/yesno.pipe';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-view-journal-entry-transaction',
@@ -155,7 +156,7 @@ export class ViewJournalEntryTransactionComponent implements OnInit {
    * @param {any} journalEntry Selected journal entry.
    */
   viewJournalEntry(journalEntry: any) {
-    this.dialog.open(ViewJournalEntryComponent, {
+    openDialog(this.dialog, ViewJournalEntryComponent, {
       data: { journalEntry: journalEntry }
     });
   }
@@ -165,7 +166,7 @@ export class ViewJournalEntryTransactionComponent implements OnInit {
    * @param {transactionId} transactionId Transaction ID of transaction to be reverted.
    */
   revertTransaction(transactionId?: string) {
-    const revertTransactionDialogRef = this.dialog.open(RevertTransactionComponent, {
+    const revertTransactionDialogRef = openDialog(this.dialog, RevertTransactionComponent, {
       data: { reverted: this.dataSource.data[0].reversed, transactionId: transactionId }
     });
     revertTransactionDialogRef.afterClosed().subscribe((response: any) => {

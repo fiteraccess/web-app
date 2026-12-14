@@ -49,6 +49,7 @@ import { UploadReportFileDialogComponent } from './upload-report-file-dialog/upl
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Manage Reports Component.
@@ -157,7 +158,7 @@ export class ManageReportsComponent implements OnInit, AfterViewInit {
    * would show the same problem twice.
    */
   uploadReportDesign(): void {
-    const dialogRef = this.dialog.open(UploadReportFileDialogComponent, { width: '33rem' });
+    const dialogRef = openDialog(this.dialog, UploadReportFileDialogComponent, { width: '33rem' });
     dialogRef.afterClosed().subscribe((response: any) => {
       if (!response?.file) {
         return;
@@ -220,7 +221,7 @@ export class ManageReportsComponent implements OnInit, AfterViewInit {
    * Completed Configuration Wizard Tour Dialog.
    */
   openNextStepDialog() {
-    const completionDialogRef = this.dialog.open(CompletionDialogComponent);
+    const completionDialogRef = openDialog(this.dialog, CompletionDialogComponent);
     completionDialogRef.afterClosed().subscribe(() => {
       this.router.navigate(['/home']);
     });

@@ -137,7 +137,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
    * Waive's the charge
    */
   waiveCharge() {
-    const waiveChargeDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const waiveChargeDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Waive Charge'),
         dialogContext: `${this.translateService.instant(
@@ -220,7 +220,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
    * Deletes the charge
    */
   deleteCharge() {
-    const deleteChargeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteChargeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `charge id:${this.chargeData.id}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {

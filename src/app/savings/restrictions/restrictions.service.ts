@@ -8,7 +8,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 
 import {
   CustomerDocument,
@@ -45,12 +45,19 @@ export class RestrictionsService {
     formData.append('name', file.name);
     formData.append('file', file);
     formData.append('documentType', documentType);
-    return this.http.post<UploadedDocument>(`/access/api/v1/accounts/${accountNumber}/documents`, formData);
+    return this.withAccountDocuments(accountNumber, (path) => this.http.post<UploadedDocument>(path, formData));
   }
 
   /** The customer's documents, addressed by account so no caller needs the Fineract client id. */
   listDocuments(accountNumber: string): Observable<CustomerDocument[]> {
-    return this.http.get<CustomerDocument[]>(`/access/api/v1/accounts/${accountNumber}/documents`);
+    return this.withAccountDocuments(accountNumber, (path) => this.http.get<CustomerDocument[]>(path));
+  }
+
+  private withAccountDocuments<T>(accountNumber: string, request: (path: string) => Observable<T>): Observable<T> {
+    if (typeof accountNumber !== 'string' || !accountNumber.trim() || accountNumber === '.' || accountNumber === '..') {
+      return throwError(() => new Error('Invalid account number.'));
+    }
+    return request(`/access/api/v1/accounts/${encodeURIComponent(accountNumber)}/documents`);
   }
 
   /**

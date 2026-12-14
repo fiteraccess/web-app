@@ -224,7 +224,7 @@ export class LoanTermVariationsTabComponent extends LoanAccountTabBaseComponent 
   }
 
   deleteInterestPause(variation: any) {
-    const deleteStandingInstructionDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteStandingInstructionDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `interest pause from ${variation.startDate} to ${variation.endDate}` }
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {

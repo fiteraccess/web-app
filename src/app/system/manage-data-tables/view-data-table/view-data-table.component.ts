@@ -36,6 +36,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Data Table Component
@@ -138,7 +139,7 @@ export class ViewDataTableComponent implements OnInit {
    * Deletes the current data table.
    */
   delete() {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteDataTableDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext:
           this.translateService.instant('labels.inputs.Data Table') + ' ' + this.dataTableData.registeredTableName

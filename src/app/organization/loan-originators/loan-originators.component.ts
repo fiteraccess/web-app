@@ -47,6 +47,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconButton } from '@angular/material/button';
 import { ExternalIdentifierComponent } from 'app/shared/external-identifier/external-identifier.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Loan Originators component.
@@ -143,7 +144,7 @@ export class LoanOriginatorsComponent implements OnInit {
   }
 
   deleteLoanOriginator(loanOriginator: LoanOriginator): void {
-    const deleteCodeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteCodeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: this.translateService.instant('labels.inputs.Loan Originator') + ' ' + loanOriginator.name
       }

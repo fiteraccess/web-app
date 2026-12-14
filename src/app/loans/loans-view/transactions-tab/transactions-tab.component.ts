@@ -641,7 +641,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
       payload = undoPayload;
     }
 
-    const undoTransactionAccountDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const undoTransactionAccountDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Undo Transaction'),
         dialogContext:
@@ -756,10 +756,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   undoChargeOffTransaction(transaction: LoanTransaction, $event: MouseEvent): void {
     $event.stopPropagation();
     const loanId = String(this.loanId);
-    this.dialog
-      .open<WorkingCapitalUndoChargeOffDialogComponent, unknown, WorkingCapitalUndoChargeOffDialogResult>(
-        WorkingCapitalUndoChargeOffDialogComponent
-      )
+    openDialog<WorkingCapitalUndoChargeOffDialogComponent, unknown, WorkingCapitalUndoChargeOffDialogResult>(
+      this.dialog,
+      WorkingCapitalUndoChargeOffDialogComponent
+    )
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
@@ -780,7 +780,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
 
   undoReAgeOrReAmortize(transaction: LoanTransaction): void {
     const actionName = transaction.type.reAmortize ? 'Re-Amortize' : 'Re-Age';
-    const undoTransactionAccountDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const undoTransactionAccountDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translateService.instant('labels.heading.Undo Transaction'),
         dialogContext:

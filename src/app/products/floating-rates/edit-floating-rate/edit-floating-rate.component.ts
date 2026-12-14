@@ -43,6 +43,7 @@ import { MatMiniFabButton, MatIconButton, MatButton } from '@angular/material/bu
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Edit Floating Rate Component.
@@ -164,7 +165,7 @@ export class EditFloatingRateComponent implements OnInit {
    * Adds a new floating rate period.
    */
   addFloatingRatePeriod() {
-    const floatingRatePeriodDialogRef = this.dialog.open(FloatingRatePeriodDialogComponent, {
+    const floatingRatePeriodDialogRef = openDialog(this.dialog, FloatingRatePeriodDialogComponent, {
       data: {}
     });
     floatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
@@ -187,7 +188,7 @@ export class EditFloatingRateComponent implements OnInit {
    * @param {any} ratePeriod Floating Rate Period.
    */
   editFloatingRatePeriod(ratePeriod: any) {
-    const editFloatingRatePeriodDialogRef = this.dialog.open(FloatingRatePeriodDialogComponent, {
+    const editFloatingRatePeriodDialogRef = openDialog(this.dialog, FloatingRatePeriodDialogComponent, {
       data: {
         fromDate: ratePeriod.fromDate,
         interestRate: ratePeriod.interestRate,
@@ -215,7 +216,7 @@ export class EditFloatingRateComponent implements OnInit {
    * @param {any} ratePeriod Floating Rate Period.
    */
   deleteFloatingRatePeriod(ratePeriod: any) {
-    const deleteFloatingRatePeriodRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteFloatingRatePeriodRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext:
           this.translateService.instant('labels.inputs.floating rate period with from date as') +

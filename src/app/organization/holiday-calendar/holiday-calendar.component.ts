@@ -21,6 +21,7 @@ import { formatDmy, isoOf, isoParts } from '../financial-years/iso-date';
 import { AddHolidayDialogComponent, AddHolidayResult } from './add-holiday-dialog/add-holiday-dialog.component';
 import { CalendarDay, CalendarMonth, calendarMonths, HeadOffice, holidaysByDay } from './holiday-calendar.model';
 import { HolidayCalendarService } from './holiday-calendar.service';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** The head office's holiday calendar for one year, and whether that year's financial year has its holidays confirmed. */
 @Component({
@@ -107,8 +108,7 @@ export class HolidayCalendarComponent implements OnInit {
   }
 
   private addHoliday(day: CalendarDay): void {
-    this.dialog
-      .open(AddHolidayDialogComponent, { data: { iso: day.iso }, width: '420px' })
+    openDialog(this.dialog, AddHolidayDialogComponent, { data: { iso: day.iso }, width: '420px' })
       .afterClosed()
       .subscribe((result?: AddHolidayResult) => {
         if (!result) return;
@@ -120,8 +120,7 @@ export class HolidayCalendarComponent implements OnInit {
   }
 
   private removeHoliday(day: CalendarDay): void {
-    this.dialog
-      .open(DeleteDialogComponent, { data: { deleteContext: `${day.holiday.name}` } })
+    openDialog(this.dialog, DeleteDialogComponent, { data: { deleteContext: `${day.holiday.name}` } })
       .afterClosed()
       .subscribe((response: { delete?: boolean }) => {
         if (!response?.delete) return;

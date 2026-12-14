@@ -21,6 +21,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { GlAccountDisplayComponent } from '../../../shared/accounting/gl-account-display/gl-account-display.component';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View gl account component.
@@ -64,7 +65,7 @@ export class ViewGlAccountComponent {
    * Deletes the gl account and redirects to chart of accounts.
    */
   deleteGlAccount() {
-    const deleteGlAccountDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteGlAccountDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `gl account ${this.glAccount.id}` }
     });
     deleteGlAccountDialogRef.afterClosed().subscribe((response: any) => {

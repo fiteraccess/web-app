@@ -21,6 +21,7 @@ import { PickupChecksDialogComponent } from './pickup-checks-dialog.component';
 import { PickupConfirmDialogComponent } from './pickup-confirm-dialog.component';
 import { PickupSummaryComponent } from './pickup-summary.component';
 import { pickupError } from './pickup-error';
+import { openDialog } from 'app/core/utils/dialogs';
 
 const integerQuantity = (control: AbstractControl) =>
   Number.isSafeInteger(control.value) && control.value >= 0 ? null : { quantity: true };
@@ -208,12 +209,11 @@ export class CashDrawerPickupComponent implements OnInit {
   }
   selectChecks(): void {
     if (this.busy || this.loading || this.checksLoading || this.pendingPickup) return;
-    this.dialog
-      .open(PickupChecksDialogComponent, {
-        data: { checks: this.checks, selected: this.selected, sourceName: this.sourceName },
-        width: '800px',
-        maxWidth: '95vw'
-      })
+    openDialog(this.dialog, PickupChecksDialogComponent, {
+      data: { checks: this.checks, selected: this.selected, sourceName: this.sourceName },
+      width: '800px',
+      maxWidth: '95vw'
+    })
       .afterClosed()
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe((selected) => {
@@ -283,13 +283,12 @@ export class CashDrawerPickupComponent implements OnInit {
       });
   }
   private openConfirmation(request: PickupRequest, preview: PickupRecord, uncertain = false): void {
-    this.dialog
-      .open(PickupConfirmDialogComponent, {
-        data: { request, preview, uncertain },
-        width: '640px',
-        maxWidth: '95vw',
-        disableClose: true
-      })
+    openDialog(this.dialog, PickupConfirmDialogComponent, {
+      data: { request, preview, uncertain },
+      width: '640px',
+      maxWidth: '95vw',
+      disableClose: true
+    })
       .afterClosed()
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe((outcome?: PickupRecord | 'pending') => {

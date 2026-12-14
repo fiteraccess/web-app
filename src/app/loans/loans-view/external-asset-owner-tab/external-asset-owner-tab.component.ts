@@ -33,6 +33,7 @@ import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-external-asset-owner-tab',
@@ -143,7 +144,7 @@ export class ExternalAssetOwnerTabComponent extends LoanAccountTabBaseComponent 
   }
 
   cancelSaleLoan(): void {
-    const deleteDataTableDialogRef = this.dialog.open(CancelDialogComponent, {
+    const deleteDataTableDialogRef = openDialog(this.dialog, CancelDialogComponent, {
       data: { cancelContext: `the Asset Transfer with the Owner External Id ${this.currentItem.owner.externalId} ` }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {

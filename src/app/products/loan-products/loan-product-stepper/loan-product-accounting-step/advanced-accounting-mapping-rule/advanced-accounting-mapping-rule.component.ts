@@ -177,7 +177,7 @@ export class AdvancedAccountingMappingRuleComponent implements OnInit {
   }
 
   delete(index: number) {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.text.this') }
     });
     dialogRef.afterClosed().subscribe((response: any) => {

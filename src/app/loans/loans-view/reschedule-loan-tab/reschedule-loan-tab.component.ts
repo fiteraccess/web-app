@@ -35,6 +35,7 @@ import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-reschedule-loan-tab',
@@ -90,7 +91,7 @@ export class RescheduleLoanTabComponent extends LoanAccountTabBaseComponent {
   }
 
   manageRequest(request: any, command: string): void {
-    const approveLoanRescheduleDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const approveLoanRescheduleDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: `${command}` + this.translateService.instant('labels.heading.Loan Reschedule'),
         dialogContext:

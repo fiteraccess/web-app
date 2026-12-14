@@ -38,6 +38,7 @@ import {
   GlobalCashCount,
   TellerOption
 } from './cash-management.models';
+import { openDialog } from 'app/core/utils/dialogs';
 
 type CashManagementView = 'closing' | 'global' | 'deposit-in-transit' | 'bank-deposit' | 'history' | 'holdings';
 type DenominationGroup = FormGroup<{
@@ -304,7 +305,7 @@ export class CashManagementComponent implements OnInit {
     if (this.isSubmitting || this.assetForm.invalid || !this.closingContext) {
       return;
     }
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
       data: {
         heading: this.translate.instant(
           this.isOperation ? `web1232.views.${this.view}` : 'web1232.closing.confirmTitle'

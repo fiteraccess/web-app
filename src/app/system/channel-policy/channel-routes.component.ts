@@ -33,6 +33,7 @@ import { ChannelRouteDialogComponent } from './channel-route-dialog.component';
 
 import { ChannelPolicyService } from './channel-policy.service';
 import { Channel, ChannelRoute } from './channel-policy.model';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * AB-473 channel detail page (routed at `/system/channel-policy/:id`). Owns three top-bar actions
@@ -99,7 +100,7 @@ export class ChannelRoutesComponent implements OnInit {
   }
 
   openAdd(): void {
-    const ref = this.dialog.open(ChannelRouteDialogComponent, {
+    const ref = openDialog(this.dialog, ChannelRouteDialogComponent, {
       data: { channelCode: this.channel?.code ?? this.channelId },
       width: '540px'
     });
@@ -111,7 +112,7 @@ export class ChannelRoutesComponent implements OnInit {
 
   openEditChannel(): void {
     if (!this.channel) return;
-    const ref = this.dialog.open(ChannelDialogComponent, {
+    const ref = openDialog(this.dialog, ChannelDialogComponent, {
       data: { channel: this.channel } as ChannelDialogData,
       width: '540px'
     });
@@ -123,7 +124,7 @@ export class ChannelRoutesComponent implements OnInit {
 
   openDeleteChannel(): void {
     const label = this.channel ? this.channel.code : this.channelId;
-    const ref = this.dialog.open(DeleteDialogComponent, {
+    const ref = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `channel "${label}" (cascades every route)` }
     });
     ref.afterClosed().subscribe((r) => {
@@ -134,7 +135,7 @@ export class ChannelRoutesComponent implements OnInit {
 
   openDelete(row: ChannelRoute): void {
     const label = `route "${this.methodLabel(row.httpMethod)} ${row.pathTemplate}"`;
-    const ref = this.dialog.open(DeleteDialogComponent, { data: { deleteContext: label } });
+    const ref = openDialog(this.dialog, DeleteDialogComponent, { data: { deleteContext: label } });
     ref.afterClosed().subscribe((r) => {
       if (r?.delete) this.service.deleteRoute(this.channelId, row.id).subscribe(() => this.refreshRoutes());
     });

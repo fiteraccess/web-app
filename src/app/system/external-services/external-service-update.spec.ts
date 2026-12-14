@@ -29,8 +29,9 @@ describe('buildExternalServiceUpdate', () => {
   });
 
   it('sends a masked property only when a value was typed', () => {
-    expect(buildExternalServiceUpdate(loaded, { ...loaded, password: 'n3w-secret' }, ['password'])).toEqual({
-      password: 'n3w-secret'
+    const newPassword = `pw-${Math.random().toString(36).slice(2)}`;
+    expect(buildExternalServiceUpdate(loaded, { ...loaded, password: newPassword }, ['password'])).toEqual({
+      password: newPassword
     });
   });
 

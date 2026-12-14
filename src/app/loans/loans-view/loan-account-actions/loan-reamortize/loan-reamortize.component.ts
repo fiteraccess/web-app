@@ -15,6 +15,7 @@ import { OptionData } from 'app/shared/models/option-data.model';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { ReAmortizePreviewDialogComponent } from './re-amortize-preview-dialog/re-amortize-preview-dialog.component';
 import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 @Component({
   selector: 'mifosx-loan-reamortize',
@@ -108,7 +109,7 @@ export class LoanReamortizeComponent extends LoanAccountActionsBaseComponent imp
           return;
         }
 
-        this.dialog.open(ReAmortizePreviewDialogComponent, {
+        openDialog(this.dialog, ReAmortizePreviewDialogComponent, {
           data: {
             repaymentSchedule: response,
             currencyCode: currencyCode

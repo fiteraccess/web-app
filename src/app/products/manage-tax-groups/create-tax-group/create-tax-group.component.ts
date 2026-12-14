@@ -215,7 +215,7 @@ export class CreateTaxGroupComponent implements OnInit {
    * Delete particular Tax Component in Tax Group
    */
   delete(index: number) {
-    const dialogRef = this.dialog.open(DeleteDialogComponent, {
+    const dialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `this` }
     });
     dialogRef.afterClosed().subscribe((response: any) => {

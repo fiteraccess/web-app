@@ -383,7 +383,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
     } else if (this.isLoanProduct && !this.isWriteOff(this.transactionType)) {
       this.reverseTermLoanTransaction(accountId);
     } else {
-      const undoTransactionAccountDialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      const undoTransactionAccountDialogRef = openDialog(this.dialog, ConfirmationDialogComponent, {
         data: {
           heading: this.translateService.instant('labels.heading.Undo Transaction'),
           dialogContext:
@@ -475,16 +475,15 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
    * @param accountId Loan id
    */
   private undoTermLoanChargeOff(accountId: string): void {
-    this.dialog
-      .open(ConfirmationDialogComponent, {
-        data: {
-          heading: this.translateService.instant('labels.heading.Undo Transaction'),
-          dialogContext:
-            this.translateService.instant('labels.dialogContext.Are you sure you want undo the transaction type') +
-            ' ' +
-            this.translateService.instant('labels.menus.Charge-Off')
-        }
-      })
+    openDialog(this.dialog, ConfirmationDialogComponent, {
+      data: {
+        heading: this.translateService.instant('labels.heading.Undo Transaction'),
+        dialogContext:
+          this.translateService.instant('labels.dialogContext.Are you sure you want undo the transaction type') +
+          ' ' +
+          this.translateService.instant('labels.menus.Charge-Off')
+      }
+    })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response: { confirm: boolean }) => {
@@ -514,10 +513,10 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
    * @param accountId Loan id
    */
   private undoWorkingCapitalChargeOff(accountId: string): void {
-    this.dialog
-      .open<WorkingCapitalUndoChargeOffDialogComponent, unknown, WorkingCapitalUndoChargeOffDialogResult>(
-        WorkingCapitalUndoChargeOffDialogComponent
-      )
+    openDialog<WorkingCapitalUndoChargeOffDialogComponent, unknown, WorkingCapitalUndoChargeOffDialogResult>(
+      this.dialog,
+      WorkingCapitalUndoChargeOffDialogComponent
+    )
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {

@@ -30,6 +30,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { FinancialPeriod, FinancialYear, sortedByStart } from '../financial-year.model';
 import { FinancialYearsService } from '../financial-years.service';
 import { formatDmy } from '../iso-date';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** One financial year with its periods; a year the EOD has closed can only be read. */
 @Component({
@@ -82,7 +83,7 @@ export class ViewFinancialYearComponent implements AfterViewInit {
   }
 
   delete(): void {
-    const ref = this.dialog.open(DeleteDialogComponent, {
+    const ref = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.year.financialCycle }
     });
     ref.afterClosed().subscribe((response: { delete?: boolean }) => {

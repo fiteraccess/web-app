@@ -30,6 +30,7 @@ import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Code Component.
@@ -189,7 +190,7 @@ export class ViewCodeComponent implements OnInit {
    * Deletes the code.
    */
   delete() {
-    const deleteCodeDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteCodeDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.inputs.Code') + ' ' + this.codeData.name }
     });
     deleteCodeDialogRef.afterClosed().subscribe((response: any) => {

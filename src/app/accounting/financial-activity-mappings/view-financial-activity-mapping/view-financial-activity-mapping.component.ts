@@ -20,6 +20,7 @@ import { Location } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { GlAccountDisplayComponent } from '../../../shared/accounting/gl-account-display/gl-account-display.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View financial activity mapping component.
@@ -65,7 +66,7 @@ export class ViewFinancialActivityMappingComponent {
    * Deletes the financial activity account and redirects to financial activity mappings.
    */
   deleteFinancialActivityAccount() {
-    const deleteFinancialActivityAccountDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteFinancialActivityAccountDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `financial activity mapping ${this.financialActivityAccountId}` }
     });
     deleteFinancialActivityAccountDialogRef.afterClosed().subscribe((response: any) => {

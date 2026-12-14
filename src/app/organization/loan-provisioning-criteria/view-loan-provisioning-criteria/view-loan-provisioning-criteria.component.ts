@@ -36,6 +36,7 @@ import { MatDivider } from '@angular/material/divider';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 import { LoanProduct } from 'app/products/loan-products/models/loan-product.model';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View Loan Provisioning
@@ -122,7 +123,7 @@ export class ViewLoanProvisioningCriteriaComponent implements OnInit {
    * Delete Selected Provisioning Criteria.
    */
   deleteCriteria() {
-    const deleteCriteriaDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteCriteriaDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `Loan Provisioning Criteria id: ${this.provisioningData.criteriaId}` }
     });
     deleteCriteriaDialogRef.afterClosed().subscribe((response: any) => {

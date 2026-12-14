@@ -28,7 +28,8 @@ import { MatDialog, MatDialogConfig, MatDialogRef } from '@angular/material/dial
 export function openDialog<T, D = any, R = any>(
   dialog: MatDialog,
   component: ComponentType<T> | TemplateRef<T>,
-  config?: MatDialogConfig<D>
+  ...config: [config?: MatDialogConfig<D>]
 ): MatDialogRef<T, R> {
-  return dialog.open<T, D, R>(component, config);
+  // Forward exactly the arguments the caller passed, so `openDialog(d, C)` is `d.open(C)`.
+  return dialog.open<T, D, R>(component, ...config);
 }

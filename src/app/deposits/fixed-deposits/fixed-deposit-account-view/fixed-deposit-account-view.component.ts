@@ -196,7 +196,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Deletes Fixed Deposits Account.
    */
   private deleteFixedDepositsAccount() {
-    const deleteFixedDepositsAccountDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteFixedDepositsAccountDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `fixed deposit account with id: ${this.fixedDepositsAccountData.id}` }
     });
     deleteFixedDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
@@ -212,7 +212,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Calculates fixed deposit account's interest
    */
   private calculateInterest() {
-    const calculateInterestAccountDialogRef = this.dialog.open(CalculateInterestDialogComponent);
+    const calculateInterestAccountDialogRef = openDialog(this.dialog, CalculateInterestDialogComponent);
     calculateInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         this.fixedDepositsService
@@ -228,7 +228,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
    * Posts fixed deposit account's interest
    */
   private postInterest() {
-    const postInterestAccountDialogRef = this.dialog.open(PostInterestDialogComponent);
+    const postInterestAccountDialogRef = openDialog(this.dialog, PostInterestDialogComponent);
     postInterestAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.confirm) {
         this.fixedDepositsService

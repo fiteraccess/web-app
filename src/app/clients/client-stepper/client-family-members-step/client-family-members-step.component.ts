@@ -27,6 +27,7 @@ import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FindPipe } from '../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Client Family Members Step
@@ -64,7 +65,7 @@ export class ClientFamilyMembersStepComponent {
    * Adds a family member.
    */
   addFamilyMember() {
-    const addFamilyMemberDialogRef = this.dialog.open(ClientFamilyMemberDialogComponent, {
+    const addFamilyMemberDialogRef = openDialog(this.dialog, ClientFamilyMemberDialogComponent, {
       data: {
         context: this.translateService.instant('labels.buttons.Add'),
         options: this.clientTemplate.familyMemberOptions
@@ -84,7 +85,7 @@ export class ClientFamilyMembersStepComponent {
    * @param {any} index Tree Index
    */
   editFamilyMember(member: any, index: any) {
-    const addFamilyMemberDialogRef = this.dialog.open(ClientFamilyMemberDialogComponent, {
+    const addFamilyMemberDialogRef = openDialog(this.dialog, ClientFamilyMemberDialogComponent, {
       data: {
         context: 'Edit',
         member: member,
@@ -103,7 +104,7 @@ export class ClientFamilyMembersStepComponent {
    * Deletes the family member
    */
   deleteFamilyMember(name: string, index: number) {
-    const deleteFamilyMemberDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteFamilyMemberDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `Family member name : ${name} ${index}` }
     });
     deleteFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {

@@ -100,7 +100,7 @@ export class EntityNotesTabComponent implements OnInit {
 
   deleteNote(noteId: string, index: number) {
     const noteLabel = this.translateService.instant('labels.inputs.Note');
-    const deleteNoteDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteNoteDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `${noteLabel}: ${this.entityNotes[index].note}` }
     });
     deleteNoteDialogRef.afterClosed().subscribe((response: any) => {

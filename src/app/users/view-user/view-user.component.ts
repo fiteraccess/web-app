@@ -20,6 +20,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { ChangePasswordDialogComponent } from 'app/shared/change-password-dialog/change-password-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * View user component.
@@ -62,7 +63,7 @@ export class ViewUserComponent {
    * Deletes the user and redirects to users.
    */
   delete() {
-    const deleteUserDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteUserDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `user ${this.userData.id}` }
     });
     deleteUserDialogRef.afterClosed().subscribe((response: any) => {
@@ -78,7 +79,7 @@ export class ViewUserComponent {
    * Change Password of the Users.
    */
   changeUserPassword() {
-    const changeUserPasswordDialogRef = this.dialog.open(ChangePasswordDialogComponent, {
+    const changeUserPasswordDialogRef = openDialog(this.dialog, ChangePasswordDialogComponent, {
       width: '440px'
     });
     changeUserPasswordDialogRef.afterClosed().subscribe((response: any) => {

@@ -37,6 +37,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Reject shares component.
@@ -135,7 +136,7 @@ export class RejectSharesComponent implements OnInit {
    * @param {any} id Share Id
    */
   reject(id: any) {
-    const rejectSharesDialogRef = this.dialog.open(RejectShareDialogComponent, {
+    const rejectSharesDialogRef = openDialog(this.dialog, RejectShareDialogComponent, {
       data: { shareId: id }
     });
     rejectSharesDialogRef.afterClosed().subscribe((response: any) => {

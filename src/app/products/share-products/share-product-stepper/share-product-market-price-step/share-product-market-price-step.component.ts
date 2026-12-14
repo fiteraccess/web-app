@@ -143,7 +143,7 @@ export class ShareProductMarketPriceStepComponent implements OnInit {
   }
 
   deleteMarketPricePeriod(index: number) {
-    const deleteMarketPricePeriodDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteMarketPricePeriodDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: `this` }
     });
     deleteMarketPricePeriodDialogRef.afterClosed().subscribe((response: any) => {

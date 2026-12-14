@@ -37,6 +37,7 @@ import { ChannelPolicyService } from './channel-policy.service';
 
 /** Custom Models */
 import { Channel } from './channel-policy.model';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * AB-473 channel list. Follows the Fineract webapp convention (see `CodesComponent`): sortable +
@@ -100,7 +101,7 @@ export class ChannelPolicyComponent implements OnInit, AfterViewInit {
   }
 
   openCreate(): void {
-    const ref = this.dialog.open(ChannelDialogComponent, {
+    const ref = openDialog(this.dialog, ChannelDialogComponent, {
       data: {} as ChannelDialogData,
       width: '540px'
     });

@@ -100,15 +100,11 @@ function getHeaderType(filePath) {
  * Check if file already has a header
  */
 function hasHeader(content, headerType) {
-  if (headerType === 'code') {
-    return content.includes('Copyright since 2025 Mifos Initiative') && content.includes('Mozilla Public License');
-  }
-
-  if (headerType === 'html') {
-    return content.includes('Copyright since 2025 Mifos Initiative') && content.includes('Mozilla Public License');
-  }
-
-  return false;
+  // Match the multiline MPL header this script writes. Older files may have the licence name on one line.
+  return (
+    content.includes(HEADERS[headerType].trimEnd()) ||
+    (content.includes('Copyright since 2025 Mifos Initiative') && content.includes('Mozilla Public License'))
+  );
 }
 
 /**
@@ -117,34 +113,30 @@ function hasHeader(content, headerType) {
 function addHeaderToFile(filePath, dryRun = false) {
   // Skip excluded files
   if (shouldExclude(filePath)) {
-    console.log(`⏭️  Skipping ${filePath} (excluded)`);
     return false;
   }
 
   const headerType = getHeaderType(filePath);
 
   if (!headerType) {
-    console.log(`⏭️  Skipping ${filePath} (unsupported file type)`);
     return false;
   }
 
   let content;
   try {
     content = fs.readFileSync(filePath, 'utf8');
-  } catch (error) {
-    console.error(`❌ Error reading ${filePath}: ${error.message}`);
+  } catch {
+    console.error('Failed to read input file.');
     return false;
   }
 
   // Skip if file already has a header
   if (hasHeader(content, headerType)) {
-    console.log(`✓  ${filePath} (already has header)`);
     return false;
   }
 
   // Skip empty files
   if (content.trim().length === 0) {
-    console.log(`⏭️  Skipping ${filePath} (empty file)`);
     return false;
   }
 
@@ -152,16 +144,14 @@ function addHeaderToFile(filePath, dryRun = false) {
   const newContent = header + content;
 
   if (dryRun) {
-    console.log(`🔍 Would add header to: ${filePath}`);
     return true;
   }
 
   try {
     fs.writeFileSync(filePath, newContent, 'utf8');
-    console.log(`✅ Added header to: ${filePath}`);
     return true;
-  } catch (error) {
-    console.error(`❌ Error writing ${filePath}: ${error.message}`);
+  } catch {
+    console.error('Failed to write input file.');
     return false;
   }
 }
@@ -193,15 +183,16 @@ function main() {
   let modifiedCount = 0;
   let skippedCount = 0;
 
-  files.forEach((filePath) => {
+  files.forEach((filePath, index) => {
     if (!fs.existsSync(filePath)) {
-      console.error(`❌ File not found: ${filePath}`);
+      console.error('Input file not found.');
       skippedCount++;
       return;
     }
 
     const modified = addHeaderToFile(filePath, dryRun);
     if (modified) {
+      console.log(`Input ${index + 1}: ${dryRun ? 'would add header' : 'added header'}`);
       modifiedCount++;
     } else {
       skippedCount++;

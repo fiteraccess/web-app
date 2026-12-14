@@ -47,6 +47,7 @@ import { PersonProductionPersonalDataComponent } from './person-production-perso
 import { EntityProductionPersonalDataComponent } from './entity-production-personal-data/entity-production-personal-data.component';
 import { IdentitiesTabComponent } from '../identities-tab/identities-tab.component';
 import { DocumentsTabComponent } from '../documents-tab/documents-tab.component';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /** Interfaces */
 interface ClientViewData {
@@ -266,7 +267,7 @@ export class PersonalDataTabComponent implements OnDestroy {
 
   /** Opens the Validate Customer Data dialog */
   validateDocumentation() {
-    const dialogRef = this.dialog.open(ValidateCustomerDataDialogComponent, {
+    const dialogRef = openDialog(this.dialog, ValidateCustomerDataDialogComponent, {
       data: this.validationData ? { ...this.validationData } : emptyCustomerDataValidation(),
       width: '680px',
       disableClose: false,

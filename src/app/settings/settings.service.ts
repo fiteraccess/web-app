@@ -205,7 +205,8 @@ export class SettingsService {
   get servers(): string[] {
     const servers = localStorage.getItem('mifosXServers');
     try {
-      return servers ? JSON.parse(servers) : [];
+      const list: unknown = servers ? JSON.parse(servers) : [];
+      return Array.isArray(list) ? normalizeServerUrls(list) : [];
     } catch {
       return [];
     }
@@ -215,14 +216,12 @@ export class SettingsService {
    * Returns server setting
    */
   get server(): string {
-    if (localStorage.getItem('mifosXServerURL')) {
-      return localStorage.getItem('mifosXServerURL');
-    }
-    if (environment.baseApiUrl && environment.baseApiUrl !== '') {
-      return environment.baseApiUrl;
-    } else {
-      return this.servers[0] || '';
-    }
+    return (
+      normalizeServerUrl(localStorage.getItem('mifosXServerURL')) ??
+      normalizeServerUrl(environment.baseApiUrl) ??
+      this.servers[0] ??
+      ''
+    );
   }
 
   /**

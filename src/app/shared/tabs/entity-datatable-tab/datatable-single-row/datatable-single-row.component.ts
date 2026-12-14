@@ -281,7 +281,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
   }
 
   delete() {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteDataTableDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: {
         deleteContext: `${this.translateService.instant('labels.text.the contents of')} ${this.formatTabLabel(
           this.datatableName

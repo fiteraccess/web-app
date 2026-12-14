@@ -424,7 +424,7 @@ export class EntityToEntityMappingComponent implements OnInit {
    * @param id Map Id
    */
   delete(id: number) {
-    const deleteNoteDialogRef = this.dialog.open(DeleteDialogComponent, {
+    const deleteNoteDialogRef = openDialog(this.dialog, DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.inputs.Mapping id') + ' ' + id }
     });
     deleteNoteDialogRef.afterClosed().subscribe((response: any) => {

@@ -33,6 +33,7 @@ import { GlAccountSelectorComponent } from '../../../shared/accounting/gl-accoun
 import { MatCheckbox } from '@angular/material/checkbox';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { openDialog } from 'app/core/utils/dialogs';
 
 /**
  * Create gl account component.
@@ -247,7 +248,7 @@ export class CreateGlAccountComponent implements OnInit, AfterViewInit {
    * Opens dialog if the user wants to create more accounts.
    */
   openDialog() {
-    const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
+    const continueSetupDialogRef = openDialog(this.dialog, ContinueSetupDialogComponent, {
       data: {
         stepName: 'GL account'
       }

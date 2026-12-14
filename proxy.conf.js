@@ -121,8 +121,21 @@ function setupForProxy(proxyConfig) {
   let agent = null;
 
   if (proxyServer) {
-    console.log(`Using proxy server: ${proxyServer}`);
-    agent = new HttpsProxyAgent(proxyServer);
+    // The proxy URL can carry user:password credentials, so never write it to the console.
+    console.log('Using the proxy server configured in http_proxy/HTTP_PROXY.');
+    try {
+      const proxy = new URL(proxyServer);
+      const { username, password } = proxy;
+      const headers = {};
+      if (username || password) {
+        const credentials = decodeURIComponent(username) + ':' + decodeURIComponent(password);
+        headers['Proxy-Authorization'] = 'Basic ' + Buffer.from(credentials).toString('base64');
+      }
+      // The agent logs its URL in debug mode. CONNECT only needs the origin.
+      agent = new HttpsProxyAgent(proxy.origin, { headers: () => ({ ...headers }) });
+    } catch {
+      throw new Error('Invalid HTTP proxy configuration.');
+    }
     proxyConfig.forEach((entry) => {
       entry.agent = agent;
     });

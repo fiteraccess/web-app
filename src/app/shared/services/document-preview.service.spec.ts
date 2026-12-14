@@ -34,6 +34,28 @@ describe('DocumentPreviewService', () => {
     URL.revokeObjectURL = originalRevokeObjectURL;
   });
 
+  it('builds an object URL from an embedded PDF without requesting it again', async () => {
+    const download = jest.fn(() => of(new Blob()));
+    const preview = await service.resolvePreviewUrl(
+      { id: '42', fileData: 'data:application/pdf;base64,JVBERg==' },
+      download
+    );
+    expect(preview).toEqual({ url: 'blob:preview-1', type: 'pdf' });
+    expect(download).not.toHaveBeenCalled();
+    service.release('42');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(preview.url);
+  });
+
+  it.each([
+    'https://external.example/file.pdf',
+    'data:text/html;base64,WA=='
+  ])('loads the attachment when the supplied inline source is unsupported', async (fileData) => {
+    const download = jest.fn(() => of(new Blob(['pdf'], { type: 'application/pdf' })));
+    const preview = await service.resolvePreviewUrl({ id: '42', fileName: 'file.pdf', fileData }, download);
+    expect(preview.url).toBe('blob:preview-1');
+    expect(download).toHaveBeenCalledTimes(1);
+  });
+
   it('re-tags a PDF served as application/octet-stream so the iframe renders it inline', async () => {
     const document = { id: '1', fileName: 'statement.pdf' };
     const downloaded = new Blob(['%PDF-1.4'], { type: 'application/octet-stream' });
