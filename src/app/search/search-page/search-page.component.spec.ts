@@ -86,6 +86,20 @@ describe('SearchPageComponent', () => {
 
   const tableText = () => (fixture.nativeElement as HTMLElement).textContent || '';
 
+  it('submits a revised query without reloading the page', async () => {
+    await setup([]);
+    component.query.setValue('S123');
+    const form = fixture.nativeElement.querySelector('form.search-row');
+    const event = new Event('submit', { bubbles: true, cancelable: true });
+
+    form.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(router.navigate).toHaveBeenCalledWith(['/search'], {
+      queryParams: { query: 'S123' }
+    });
+  });
+
   it('renders loan transaction rows with transaction id, account number, owner, and external id', async () => {
     await setup([
       searchResult({
