@@ -1,0 +1,1 @@
+import{c as i}from"./chunk-DBY7R7SF.js";import{W as e,_ as r}from"./chunk-IEFYBOLV.js";var m=(()=>{class t{constructor(){this.systemService=r(i)}resolve(){return this.systemService.getConfigurations()}static{this.\u0275fac=function(o){return new(o||t)}}static{this.\u0275prov=e({token:t,factory:t.\u0275fac,providedIn:"root"})}}return t})();export{m as a};
