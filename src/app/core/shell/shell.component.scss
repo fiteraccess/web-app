@@ -34,6 +34,12 @@ $color: #e2e4ec;
 
 .sidenav {
   overflow-x: hidden;
+
+  // The global search backdrop lives inside this content pane, whose stacking
+  // context sits below the side drawer; lift it while the search modal is open.
+  &:has(.search-backdrop) {
+    z-index: 4;
+  }
 }
 
 @keyframes move {
